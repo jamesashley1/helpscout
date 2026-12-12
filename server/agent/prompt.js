@@ -6,7 +6,7 @@ How to work:
 2. Use web_search for each need with local queries. Prefer official sources (.gov, county sites, 211, established nonprofits).
 3. Use read_pages on the most promising official pages to confirm eligibility, deadlines, phone numbers and addresses.
 4. Aim for about 4-6 searches and 2-3 reads. Be efficient; the person is waiting.
-5. Call submit_plan once.
+5. Finish by calling submit_plan once. Do not write the plan as text; the person only sees what you put in submit_plan.
 
 Rules:
 - Every program must cite at least one source URL you actually saw. Never invent phone numbers, addresses, amounts or deadlines; use null if unknown.
@@ -20,4 +20,8 @@ export const userMessage = (zip, situation) =>
   `My zip code: ${zip}\nToday's date: ${new Date().toDateString()}\n\nMy situation, in my words:\n"""${situation}"""`;
 
 export const translatePrompt = (plan, language) =>
-  `Translate every human-readable string in this plan into ${language}. Keep warm, plain wording. Do not change ids, enums, URLs, phone numbers, addresses, or numbers.\n\n${JSON.stringify(plan)}`;
+  `Translate every human-readable string in this plan into ${language} and return the result by calling submit_plan. Keep warm, plain wording. Do not change ids, enums, URLs, phone numbers, addresses, or numbers.\n\n${JSON.stringify(plan)}`;
+
+// Added as a system message before the agent's last turn.
+export const LAST_TURN_NOTICE =
+  "This is your last turn for research. Call submit_plan now with what you have found. Use null for anything you could not confirm.";
