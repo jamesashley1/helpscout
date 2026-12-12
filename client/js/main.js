@@ -2,6 +2,8 @@
 import { state, resetState } from "./state.js";
 import { UI, applyUI, fillLanguageMenu, languageName, loadStrings, t } from "./i18n.js";
 import { $, esc, toast } from "./util.js";
+import { stopSpeaking } from "./speech.js";
+import { initVoiceInput } from "./voice-input.js";
 import { crisisSignal } from "./crisis.js";
 import { getHealth, streamPlan, translate } from "./api.js";
 import { addStep, addSources, finishTrace, resetTrace, paintSummary } from "./trace.js";
@@ -38,6 +40,7 @@ function reset(zip) {
 let current = null;
 
 async function run() {
+  voiceInput?.stop();
   current?.abort();
   const situation = $("#situation").value.trim() || (await loadDemo()).situation[state.lang];
   const zip = $("#zip").value.trim() || "30030";
@@ -77,8 +80,10 @@ async function switchLanguage(code) {
     document.body.classList.remove("switching");
     if (err) { applyUI(); return toast(/limit/.test(err) ? err : t("translateFailed")); }
   }
+  voiceInput?.stop();
   state.lang = code;
   applyUI();
+  voiceInput?.relabel();
   paintLoading();
   paintSummary();
   if (!state.plan) return;
@@ -100,6 +105,20 @@ async function switchLanguage(code) {
 }
 
 fillLanguageMenu();
+const voiceInput = initVoiceInput();
+
+// Accessibility mode: larger text, stronger contrast, no animation, and
+// read-aloud buttons. Remembered on this device only.
+function setA11y(on, announce) {
+  document.documentElement.classList.toggle("a11y", on);
+  $("#a11yBtn").setAttribute("aria-pressed", on);
+  try { localStorage.setItem("helpscout-a11y", on ? "1" : "0"); } catch {}
+  stopSpeaking();
+  if (state.plan) renderPlan(false);
+  if (announce) toast(t(on ? "a11yOn" : "a11yOff"), 3500);
+}
+setA11y(document.documentElement.classList.contains("a11y"), false);
+$("#a11yBtn").onclick = () => setA11y(!document.documentElement.classList.contains("a11y"), true);
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => switchLanguage(b.dataset.lang));
 document.querySelectorAll("#langMenu button").forEach(b => b.onclick = () => { $("#langMenu").hidePopover(); switchLanguage(b.dataset.lang); });
 $("#go").onclick = run;
@@ -108,6 +127,7 @@ $("#newBtn").onclick = () => {
   current?.abort();
   current = null;
   stopLoading();
+  stopSpeaking();
   $("#results").classList.add("hidden");
   $("#intake").classList.remove("hidden");
   $("#newBtn").classList.add("hidden");

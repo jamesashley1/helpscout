@@ -40,7 +40,40 @@
         "Identificación con foto",
         "Prueba de despido"
       ],
-      "draft": "Hola, llamo por la ayuda de emergencia con la renta. Me despidieron hace dos semanas y mi renta de $1,400 vence el día 1. Tengo unos $600. Tengo dos hijos de 6 y 9 años. ¿Cómo puedo solicitar y hay algo que deba hacer antes del día 1?"
+      "draft": "Hola, llamo por la ayuda de emergencia con la renta. Me despidieron hace dos semanas y mi renta de $1,400 vence el día 1. Tengo unos $600. Tengo dos hijos de 6 y 9 años. ¿Cómo puedo solicitar y hay algo que deba hacer antes del día 1?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "Hola, ayuda de emergencia con la renta. ¿En qué le puedo ayudar?"
+          },
+          {
+            "who": "you",
+            "text": "Perdí mi trabajo hace dos semanas y la renta vence el día 1. Quiero solicitar ayuda con la renta."
+          },
+          {
+            "who": "them",
+            "text": "¿Cuántas personas viven con usted y cuánto paga de renta?"
+          },
+          {
+            "who": "you",
+            "text": "Somos yo y mis dos hijos. La renta es de $1,400 y tengo unos $600."
+          },
+          {
+            "who": "tip",
+            "text": "Ten a la mano tu contrato de renta y tu identificación. Pueden pedirte el nombre y el teléfono del dueño."
+          },
+          {
+            "who": "them",
+            "text": "Le voy a enviar la solicitud. Cuando la mande, un trabajador social le va a llamar."
+          },
+          {
+            "who": "tip",
+            "text": "Apunta el nombre de la persona con quien hablaste y la fecha."
+          }
+        ]
+      }
     },
     {
       "id": "ui",
@@ -69,7 +102,40 @@
         "Número de Seguro Social",
         "Nombre y dirección de tu último empleador"
       ],
-      "draft": "Me despidieron el [fecha] de [empleador]. Estoy presentando mi primera solicitud de desempleo. Mi último día fue el [fecha] y el motivo fue un recorte de personal."
+      "draft": "Me despidieron el [fecha] de [empleador]. Estoy presentando mi primera solicitud de desempleo. Mi último día fue el [fecha] y el motivo fue un recorte de personal.",
+      "walkthrough": {
+        "how": "online",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Entra a dol.georgia.gov y elige presentar una solicitud. Calcula unos 30 minutos."
+          },
+          {
+            "who": "them",
+            "text": "Crea una cuenta con tu correo electrónico y una contraseña."
+          },
+          {
+            "who": "them",
+            "text": "¿Cuál es el nombre y la dirección de tu último empleador, y cuál fue tu último día de trabajo?"
+          },
+          {
+            "who": "you",
+            "text": "Escribe el nombre y la dirección de tu empleador, tu último día y \"Recorte de personal\" como motivo."
+          },
+          {
+            "who": "them",
+            "text": "Revisa tus respuestas y envía tu solicitud."
+          },
+          {
+            "who": "tip",
+            "text": "Guarda el número de confirmación. Te llegará una carta con tu pago semanal."
+          },
+          {
+            "who": "tip",
+            "text": "Cada semana, entra y pide el pago de esa semana. Si te saltas una semana, los pagos se pueden detener."
+          }
+        ]
+      }
     },
     {
       "id": "snap",
@@ -104,7 +170,40 @@
         "Prueba de ingresos o despido",
         "Actas de nacimiento o tarjetas de Seguro Social de los niños"
       ],
-      "draft": "Solicito SNAP para mi hogar de tres personas: yo y mis dos hijos de 6 y 9 años. Perdí mi trabajo hace dos semanas y ahora no tengo ingresos."
+      "draft": "Solicito SNAP para mi hogar de tres personas: yo y mis dos hijos de 6 y 9 años. Perdí mi trabajo hace dos semanas y ahora no tengo ingresos.",
+      "walkthrough": {
+        "how": "online",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Entra a gateway.ga.gov y elige solicitar beneficios. Puedes guardar y seguir después."
+          },
+          {
+            "who": "them",
+            "text": "¿Quiénes viven en tu casa y qué edad tienen?"
+          },
+          {
+            "who": "you",
+            "text": "Yo y mis dos hijos, de 6 y 9 años."
+          },
+          {
+            "who": "them",
+            "text": "¿Qué ingresos tiene tu hogar ahora?"
+          },
+          {
+            "who": "you",
+            "text": "Ninguno. Perdí mi trabajo hace dos semanas."
+          },
+          {
+            "who": "tip",
+            "text": "Después de solicitar, te llamarán para una entrevista corta. Ten tu identificación y las actas de nacimiento o tarjetas de Seguro Social de los niños."
+          },
+          {
+            "who": "tip",
+            "text": "Los beneficios cuentan desde el día en que solicitas, así que solicitar hoy ayuda."
+          }
+        ]
+      }
     },
     {
       "id": "pantry",
@@ -129,7 +228,32 @@
       "reason": "Las despensas atienden a cualquier persona cercana que lo necesite. Casi nunca piden prueba de ingresos.",
       "deadline": "Revisa el horario antes de ir",
       "documents": [],
-      "draft": "Hola, quisiera pasar por la despensa esta semana. ¿Qué días y a qué hora abren, y necesito llevar algo?"
+      "draft": "Hola, quisiera pasar por la despensa esta semana. ¿Qué días y a qué hora abren, y necesito llevar algo?",
+      "walkthrough": {
+        "how": "in_person",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Revisa el horario antes de ir. Lleva bolsas o una caja si tienes."
+          },
+          {
+            "who": "them",
+            "text": "Bienvenido. ¿Es su primera visita? ¿Me da su nombre y su código postal?"
+          },
+          {
+            "who": "you",
+            "text": "Sí, es la primera vez. Vivo en el 30030 y somos tres."
+          },
+          {
+            "who": "them",
+            "text": "Aquí tiene su número. Lo llamamos cuando sea su turno."
+          },
+          {
+            "who": "tip",
+            "text": "La mayoría de las despensas no piden prueba de ingresos. Normalmente sales con comida para unos días."
+          }
+        ]
+      }
     },
     {
       "id": "liheap",
@@ -164,7 +288,36 @@
         "Identificación con foto",
         "Prueba de ingresos"
       ],
-      "draft": "Estoy atrasado con la factura de luz y hace poco perdí mi trabajo. Tengo dos niños en casa. ¿Hay fondos de LIHEAP disponibles ahora y cómo solicito?"
+      "draft": "Estoy atrasado con la factura de luz y hace poco perdí mi trabajo. Tengo dos niños en casa. ¿Hay fondos de LIHEAP disponibles ahora y cómo solicito?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "Hola, ayuda con la energía. ¿En qué le puedo ayudar?"
+          },
+          {
+            "who": "you",
+            "text": "Estoy atrasado con la factura de luz y perdí mi trabajo. ¿Está abierto LIHEAP ahora?"
+          },
+          {
+            "who": "them",
+            "text": "Los fondos se abren en ciertas épocas del año. Déjeme revisar y le puedo dar una cita."
+          },
+          {
+            "who": "you",
+            "text": "Sí, por favor. ¿Qué tengo que llevar?"
+          },
+          {
+            "who": "them",
+            "text": "Traiga su factura de luz más reciente, una identificación con foto y prueba de ingresos o del despido."
+          },
+          {
+            "who": "tip",
+            "text": "Llama también a la compañía de luz. Pide un plan de pagos y diles que ya solicitaste ayuda."
+          }
+        ]
+      }
     },
     {
       "id": "211",
@@ -187,7 +340,36 @@
       "reason": "Cualquiera puede usar el 211. Es gratis y confidencial.",
       "deadline": null,
       "documents": [],
-      "draft": "Hola, me despidieron hace dos semanas. Estoy atrasado con la renta y la luz, y tengo dos hijos. ¿Me puede ayudar a encontrar qué hay abierto cerca del código postal 30030?"
+      "draft": "Hola, me despidieron hace dos semanas. Estoy atrasado con la renta y la luz, y tengo dos hijos. ¿Me puede ayudar a encontrar qué hay abierto cerca del código postal 30030?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "211. ¿Qué está pasando hoy?"
+          },
+          {
+            "who": "you",
+            "text": "Me despidieron hace dos semanas. Estoy atrasado con la renta y la luz, y tengo dos hijos."
+          },
+          {
+            "who": "them",
+            "text": "¿Cuál es su código postal? Voy a buscar qué hay abierto cerca de usted."
+          },
+          {
+            "who": "you",
+            "text": "30030."
+          },
+          {
+            "who": "them",
+            "text": "Le voy a dar algunos lugares para llamar. También se los puedo mandar por texto."
+          },
+          {
+            "who": "tip",
+            "text": "El 211 es gratis y privado. Puedes llamar o mandar un texto a cualquier hora."
+          }
+        ]
+      }
     }
   ],
   "timeline": [

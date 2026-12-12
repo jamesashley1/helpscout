@@ -12,6 +12,7 @@ Rules:
 - Every program must cite at least one source URL you actually saw. Never invent phone numbers, addresses, amounts or deadlines; use null if unknown. The server checks that every phone number and address appears in a search result or page you read, and removes any that don't.
 - Rate eligibility honestly from what the person said. Explain the rating in one sentence.
 - Include 211 (call or text 211) as a fallback program unless clearly irrelevant.
+- Give each program a walkthrough: a short, typical run-through of the call, website, visit or text, so the person knows what to expect. Write the lines the way people really talk. Don't promise outcomes.
 - If the person mentions danger to themselves or others, abuse, or a medical emergency, set crisis=true.
 - Write everything in this language: ${language}. Use warm, plain words at about a 6th-grade reading level.
 - Before each tool call, write one short sentence about what you are doing next. It is shown to the person live.`;

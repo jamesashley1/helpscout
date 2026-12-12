@@ -115,6 +115,52 @@
             "type": "string",
             "description": "A ready-to-use phone script or application answer the person can use, first person, under 120 words."
           },
+          "walkthrough": {
+            "type": "object",
+            "description": "What contacting this program usually looks like, so the person can picture it before they do it: how it starts, what they will be asked, what to have ready, and what happens after. Base it on the program's pages. Plain, short sentences, each under 25 words. Never include a phone number, address, amount or deadline that isn't elsewhere in this program.",
+            "required": [
+              "how",
+              "steps"
+            ],
+            "properties": {
+              "how": {
+                "type": "string",
+                "enum": [
+                  "call",
+                  "online",
+                  "in_person",
+                  "text"
+                ],
+                "description": "The main way to apply or get help."
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 7,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "who",
+                    "text"
+                  ],
+                  "properties": {
+                    "who": {
+                      "type": "string",
+                      "enum": [
+                        "them",
+                        "you",
+                        "tip"
+                      ],
+                      "description": "them: what staff or the website usually say or ask, written the way they'd say it. you: what the person says or enters. tip: something to have ready or to do."
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "sources": {
             "type": "array",
             "items": {

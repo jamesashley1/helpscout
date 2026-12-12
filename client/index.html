@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HelpScout</title>
 <meta name="claude:search" content="HelpScout is a hackathon prototype that turns a description of a hard situation into a local plan for getting help. It shows a live research trace, a list of next steps grouped by today, this week and this month, eligibility cards with sources, a map of nearby help, a document checklist and ready-to-use phone scripts, in English or Spanish. Social services finder, benefits navigator, caseworker assistant.">
+<script>try{if(localStorage.getItem("helpscout-a11y")==="1")document.documentElement.classList.add("a11y")}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="img/mark.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -17,9 +18,13 @@
 <body>
 
 <header>
-  <div class="logo"><img src="img/logo.svg" alt="HelpScout" width="140" height="33"></div>
+  <div class="logo"><picture><source media="(max-width:440px)" srcset="img/mark.svg"><img src="img/logo.svg" alt="HelpScout" width="140" height="33"></picture></div>
   <span id="modePill" class="pill demo">Demo</span>
   <div class="spacer"></div>
+  <button id="a11yBtn" class="ghost a11y-btn" aria-pressed="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1.4" fill="currentColor"/><path d="M7 10l5 1 5-1M12 11v4l-3 4M12 15l3 4"/></svg>
+    <span class="long" data-i="a11y">Accessibility</span>
+  </button>
   <button id="newBtn" class="ghost hidden" data-i="startOver">Start over</button>
   <div class="lang" role="group" aria-label="Language">
     <button data-lang="en" class="on" aria-label="English"><span class="long">English</span><span class="short">EN</span></button>
@@ -38,7 +43,12 @@
   <p class="lede" data-i="lede">Use your own words. We'll search for real help near you and turn it into a plan you can start today.</p>
   <div class="box">
     <textarea id="situation" data-ph="ph"></textarea>
+    <p class="mic-status" id="micStatus" role="status" hidden><span class="mic-dot" aria-hidden="true"></span><span><b data-i="micListening">Listening.</b> <span data-i="micNote"></span></span></p>
     <div class="row">
+      <button id="micBtn" class="mic" aria-pressed="false" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+        <span>Speak</span>
+      </button>
       <div class="zip"><label data-i="zip">ZIP</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="30030"></div>
       <button id="go" class="go"><span data-i="go">Find help</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>

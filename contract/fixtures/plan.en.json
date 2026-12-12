@@ -40,7 +40,40 @@
         "Photo ID",
         "Proof of job loss"
       ],
-      "draft": "Hi, I'm calling about emergency rent help. I was laid off two weeks ago and my rent of $1,400 is due on the 1st. I have about $600. I have two children, 6 and 9. Can you tell me how to apply and whether there's anything I should do before the 1st?"
+      "draft": "Hi, I'm calling about emergency rent help. I was laid off two weeks ago and my rent of $1,400 is due on the 1st. I have about $600. I have two children, 6 and 9. Can you tell me how to apply and whether there's anything I should do before the 1st?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "Hello, emergency rent help. How can I help you?"
+          },
+          {
+            "who": "you",
+            "text": "I lost my job two weeks ago and my rent is due on the 1st. I'd like to apply for rent help."
+          },
+          {
+            "who": "them",
+            "text": "How many people live with you, and how much is your rent?"
+          },
+          {
+            "who": "you",
+            "text": "It's me and my two kids. Rent is $1,400 and I have about $600."
+          },
+          {
+            "who": "tip",
+            "text": "Keep your lease and photo ID next to you. They may ask for your landlord's name and phone number."
+          },
+          {
+            "who": "them",
+            "text": "I'll send you the application. After it's in, a caseworker will call you back."
+          },
+          {
+            "who": "tip",
+            "text": "Write down the name of the person you spoke with and the date."
+          }
+        ]
+      }
     },
     {
       "id": "ui",
@@ -69,7 +102,40 @@
         "Social Security number",
         "Last employer's name and address"
       ],
-      "draft": "I was laid off on [date] from [employer]. I'm filing my first claim for unemployment. My last day was [date] and the reason was a layoff."
+      "draft": "I was laid off on [date] from [employer]. I'm filing my first claim for unemployment. My last day was [date] and the reason was a layoff.",
+      "walkthrough": {
+        "how": "online",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Go to dol.georgia.gov and choose to file a claim. Set aside about 30 minutes."
+          },
+          {
+            "who": "them",
+            "text": "Create an account with your email address and a password."
+          },
+          {
+            "who": "them",
+            "text": "What was your last employer's name and address, and your last day of work?"
+          },
+          {
+            "who": "you",
+            "text": "Enter your employer's name and address, your last day, and \"Layoff\" as the reason."
+          },
+          {
+            "who": "them",
+            "text": "Check your answers, then submit your claim."
+          },
+          {
+            "who": "tip",
+            "text": "Save the confirmation number. A letter will tell you your weekly amount."
+          },
+          {
+            "who": "tip",
+            "text": "Each week, log in and ask for that week's payment. Missing a week can pause your payments."
+          }
+        ]
+      }
     },
     {
       "id": "snap",
@@ -104,7 +170,40 @@
         "Proof of income or job loss",
         "Kids' birth certificates or SS cards"
       ],
-      "draft": "I'm applying for SNAP for my household of three: me and my two children, ages 6 and 9. I lost my job two weeks ago and currently have no income."
+      "draft": "I'm applying for SNAP for my household of three: me and my two children, ages 6 and 9. I lost my job two weeks ago and currently have no income.",
+      "walkthrough": {
+        "how": "online",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Go to gateway.ga.gov and choose to apply for benefits. You can save and come back later."
+          },
+          {
+            "who": "them",
+            "text": "Who lives in your home, and how old are they?"
+          },
+          {
+            "who": "you",
+            "text": "Me and my two children, ages 6 and 9."
+          },
+          {
+            "who": "them",
+            "text": "What income does your household have right now?"
+          },
+          {
+            "who": "you",
+            "text": "None. I lost my job two weeks ago."
+          },
+          {
+            "who": "tip",
+            "text": "After you apply, they'll call you for a short interview. Have your ID and the kids' birth certificates or Social Security cards ready."
+          },
+          {
+            "who": "tip",
+            "text": "Benefits count from the day you apply, so applying today helps."
+          }
+        ]
+      }
     },
     {
       "id": "pantry",
@@ -129,7 +228,32 @@
       "reason": "Pantries serve anyone in need nearby. No income proof is usually needed.",
       "deadline": "Check hours before you go",
       "documents": [],
-      "draft": "Hi, I'd like to come by the pantry this week. What days and hours are you open, and do I need to bring anything?"
+      "draft": "Hi, I'd like to come by the pantry this week. What days and hours are you open, and do I need to bring anything?",
+      "walkthrough": {
+        "how": "in_person",
+        "steps": [
+          {
+            "who": "tip",
+            "text": "Check the hours before you go. Bring bags or a box if you have them."
+          },
+          {
+            "who": "them",
+            "text": "Welcome. Is this your first visit? Can I get your name and ZIP code?"
+          },
+          {
+            "who": "you",
+            "text": "Yes, it's my first time. I live in 30030, and there are three of us."
+          },
+          {
+            "who": "them",
+            "text": "Here's your number. We'll call it when it's your turn."
+          },
+          {
+            "who": "tip",
+            "text": "Most pantries don't ask for proof of income. You'll usually leave with a few days of groceries."
+          }
+        ]
+      }
     },
     {
       "id": "liheap",
@@ -164,7 +288,36 @@
         "Photo ID",
         "Proof of income"
       ],
-      "draft": "I'm behind on my power bill and recently lost my job. I have two kids at home. Is LIHEAP funding open right now, and how do I apply?"
+      "draft": "I'm behind on my power bill and recently lost my job. I have two kids at home. Is LIHEAP funding open right now, and how do I apply?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "Hello, energy assistance. How can I help?"
+          },
+          {
+            "who": "you",
+            "text": "I'm behind on my power bill and I lost my job. Is LIHEAP open right now?"
+          },
+          {
+            "who": "them",
+            "text": "Funding opens at certain times of year. Let me check, and I can set up an appointment."
+          },
+          {
+            "who": "you",
+            "text": "Yes, please. What should I bring?"
+          },
+          {
+            "who": "them",
+            "text": "Bring your latest power bill, a photo ID and proof of income or job loss."
+          },
+          {
+            "who": "tip",
+            "text": "Call your power company too. Ask for a payment plan and tell them you've applied for help."
+          }
+        ]
+      }
     },
     {
       "id": "211",
@@ -187,7 +340,36 @@
       "reason": "Anyone can use 211. It's free and confidential.",
       "deadline": null,
       "documents": [],
-      "draft": "Hi, I was laid off two weeks ago. I'm behind on rent and my power bill, and I have two kids. Can you help me find what's open near zip 30030?"
+      "draft": "Hi, I was laid off two weeks ago. I'm behind on rent and my power bill, and I have two kids. Can you help me find what's open near zip 30030?",
+      "walkthrough": {
+        "how": "call",
+        "steps": [
+          {
+            "who": "them",
+            "text": "211. What's going on today?"
+          },
+          {
+            "who": "you",
+            "text": "I was laid off two weeks ago. I'm behind on rent and my power bill, and I have two kids."
+          },
+          {
+            "who": "them",
+            "text": "What's your ZIP code? I'll look up what's open near you."
+          },
+          {
+            "who": "you",
+            "text": "30030."
+          },
+          {
+            "who": "them",
+            "text": "I'll give you a few places to call. I can text them to you too."
+          },
+          {
+            "who": "tip",
+            "text": "211 is free and private. You can call or text any time."
+          }
+        ]
+      }
     }
   ],
   "timeline": [

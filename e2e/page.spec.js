@@ -162,3 +162,86 @@ test("live mode: More languages translates the page, and Arabic reads right to l
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.locator("#moreLang")).not.toHaveClass(/on/);
 });
+
+test("See how it goes plays a walkthrough, and What to say shows it above the script", async ({ page }) => {
+  await runDemo(page);
+  await page.locator(".today .st-how").first().click();
+  const drawer = page.locator(".drawer");
+  await expect(drawer.locator(".device.dev-call")).toBeVisible();
+  // Lines appear one at a time, the other side typing first.
+  await expect(drawer.locator(".b:visible")).toHaveCount(1, { timeout: 3_000 });
+  await expect(drawer.locator(".b:visible")).toHaveCount(2, { timeout: 8_000 });
+  await expect(drawer.locator(".b.them .who").first()).toHaveText("They say");
+  // The figures act it out: the speaker is marked on the walkthrough.
+  await expect(drawer.locator(".fig.them .fig-name")).toHaveText("Person on the phone");
+  await expect(drawer.locator(".wt")).toHaveAttribute("data-speaker", /them|you|typing/);
+  await drawer.locator('[data-wt="play"]').click(); // pause
+  await expect(drawer.locator('[data-wt="play"]')).toHaveText("Play");
+  await drawer.locator('[data-wt="next"]').click();
+  await expect(drawer.locator(".wt-count")).toHaveText(/Step 3 of 7/);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+
+  // The SNAP card's What to say: a website walkthrough, then the script.
+  await page.locator("#card-snap [data-draft]").click();
+  await expect(page.locator(".drawer .dev-online .dev-url")).toContainText("gateway.ga.gov");
+  await expect(page.locator(".drawer .draft")).toContainText("SNAP");
+});
+
+test("with reduced motion the walkthrough shows every line at once", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await runDemo(page);
+  await page.locator(".today .st-how").first().click();
+  await expect(page.locator(".drawer .b:visible")).toHaveCount(7);
+  await context.close();
+});
+
+test("accessibility mode is remembered, enlarges the page and shows every walkthrough line", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#a11yBtn").click();
+  await expect(page.locator("html")).toHaveClass(/a11y/);
+  await expect(page.locator("#a11yBtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".toast")).toContainText("Accessibility mode is on");
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/a11y/);
+  expect(await page.locator(".intake").evaluate((el) => getComputedStyle(el).zoom)).toBe("1.2");
+
+  await page.locator("#go").click();
+  await expect(page.locator(".card")).toHaveCount(6, { timeout: 30_000 });
+  await expect(page.locator("#readPlan")).toBeVisible();
+  await page.locator(".today .st-how").first().click();
+  await expect(page.locator(".drawer .b:visible")).toHaveCount(7);
+  await page.locator(".drawer [data-wt=next]").click();
+  await expect(page.locator(".drawer .b.current")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+
+  await page.locator("#a11yBtn").click();
+  await expect(page.locator("html")).not.toHaveClass(/a11y/);
+  await expect(page.locator("#readPlan")).toBeHidden();
+});
+
+test("Speak turns speech into text in the situation box", async ({ page }) => {
+  // A stand-in for the browser's speech recognition: hears two phrases, then stops.
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        window.__micLang = this.lang;
+        const say = (texts) => this.onresult?.({ results: texts.map((x) => [{ transcript: x }]) });
+        setTimeout(() => say(["I lost my job"]), 100);
+        setTimeout(() => say(["I lost my job", " and rent is due Friday"]), 200);
+      }
+      stop() { setTimeout(() => this.onend?.(), 50); }
+    };
+  });
+  await page.goto("/");
+  await page.locator("#situation").fill("Hi.");
+  await page.locator("#micBtn").click();
+  await expect(page.locator("#micBtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#micStatus")).toBeVisible();
+  await expect(page.locator("#situation")).toHaveValue("Hi. I lost my job and rent is due Friday");
+  expect(await page.evaluate(() => window.__micLang)).toBe("en-US");
+  await page.locator("#micBtn").click();
+  await expect(page.locator("#micBtn")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#micStatus")).toBeHidden();
+});

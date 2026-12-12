@@ -8,6 +8,7 @@ import { $, esc, host, favicon } from "./util.js";
 import { renderMap, markers, flyToMarker } from "./map.js";
 import { openDraft } from "./drawer.js";
 import { shareButtons, wireShareButtons } from "./share.js";
+import { canSpeak, speak, stopSpeaking } from "./speech.js";
 
 const ELIGIBILITY_ORDER = { likely: 0, possible: 1, unlikely: 2 };
 const WHEN = ["today", "this_week", "this_month"];
@@ -26,6 +27,7 @@ function stepRow(s, n, prog) {
     <div class="st-body"><b>${esc(s.title)}</b>${s.detail ? `<p>${esc(s.detail)}</p>` : ""}
       ${prog ? `<div class="st-links">
         ${prog.phone ? `<a class="st-call" href="${tel(prog.phone)}">${t("call")} ${esc(prog.phone)}</a>` : ""}
+        <button class="link st-how" data-how="${esc(prog.id)}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>${t("wtSee")}</button>
         <button class="link st-prog" data-pid="${esc(prog.id)}">${esc(prog.name)}</button>
       </div>` : ""}
     </div></li>`;
@@ -88,6 +90,7 @@ export function renderPlan(animate = true) {
         <p class="found">${t("found").replace("{n}", progs.length).replace("{likely}", likely)}
           <button class="link" id="showResearch">${t("showResearch")}</button></p>
         <p class="found">${t("checked")}</p>
+        ${canSpeak() ? `<button class="btn primary read-plan" id="readPlan" aria-pressed="false">${t("readPlan")}</button>` : ""}
       </div>
 
       ${first ? `<section class="today">
@@ -122,6 +125,21 @@ export function renderPlan(animate = true) {
     $("#research").open = true;
     $("#research").scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  // Read aloud (shown in accessibility mode): the summary, then each step in order.
+  const readBtn = $("#readPlan");
+  if (readBtn) readBtn.onclick = () => {
+    if (readBtn.getAttribute("aria-pressed") === "true") return stopReading();
+    const lines = [t("yourPlan") + ".", p.summary, ...groups.flatMap(g => [t(g.w) + ".", ...g.rows.map(s => `${s.title}. ${s.detail || ""}`)])];
+    readBtn.setAttribute("aria-pressed", "true");
+    readBtn.textContent = t("stopReading");
+    speak(lines, { onEnd: stopReading });
+  };
+  function stopReading() {
+    stopSpeaking();
+    if (!readBtn) return;
+    readBtn.setAttribute("aria-pressed", "false");
+    readBtn.textContent = t("readPlan");
+  }
   root.querySelectorAll(".st-prog").forEach(el => el.onclick = () => focusProgram(el.dataset.pid, true));
   root.querySelectorAll(".st-check").forEach(el => el.onclick = () => {
     const i = +el.dataset.step, done = !state.stepsDone.has(i);
@@ -136,6 +154,7 @@ export function renderPlan(animate = true) {
     el.onmouseleave = () => highlight(el.dataset.pid, false);
   });
   root.querySelectorAll("[data-draft]").forEach(b => b.onclick = () => openDraft(byId[b.dataset.draft]));
+  root.querySelectorAll("[data-how]").forEach(b => b.onclick = () => openDraft(byId[b.dataset.how]));
   root.querySelectorAll(".doc").forEach(el => {
     const toggle = () => {
       const i = +el.dataset.i, on = !state.checked.has(i);
