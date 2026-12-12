@@ -28,7 +28,7 @@ The response is a Server-Sent Events stream. Each message is a line `data: <json
 | `type` | Fields | Meaning |
 |---|---|---|
 | `step` | `kind`, `text`, optional `query`, optional `urls` | One thing the agent is doing. `kind` is one of `think`, `search`, `read`, `map`, `warn`. `query` comes with `search`; `urls` (hostnames) comes with `read`. The client also adds a `done` step of its own. |
-| `sources` | `sources: [{ title, url, host }]` | Search results for the `search` step just before it. |
+| `sources` | `sources: [{ title, url, host, official }]` | Search results for the `search` step just before it, government sites first. `official` is true for government sites and 211. It is optional: the demo fixtures leave it out. |
 | `plan` | `plan` | The finished plan. See below. |
 | `done` | | The stream is about to close. |
 | `error` | `message` | Something failed. The stream closes after this. |

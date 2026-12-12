@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import { tvly } from "../clients.js";
 import { hostname } from "../lib/sse.js";
+import { SEARCH_OPTIONS, OFFICIAL_OPTIONS, mergeResults } from "./sources.js";
 
 // The plan schema lives in contract/ so the frontend and backend share one copy.
 const { $schema, $id, title, ...PLAN_SCHEMA } = JSON.parse(
@@ -19,7 +20,7 @@ export const TOOLS = [
   {
     name: "web_search",
     description:
-      "Search the live web with Tavily. Use specific local queries that include the county or city, e.g. 'emergency rental assistance Gwinnett County GA 2026'. Returns titles, URLs and snippets.",
+      "Search the live web with Tavily. Use specific local queries that include the county or city, e.g. 'emergency rental assistance Gwinnett County GA 2026'. Returns titles, URLs and snippets. Results from government sites come first and are marked official: true.",
     input_schema: {
       type: "object",
       required: ["query"],
@@ -48,10 +49,15 @@ export const TOOLS = [
 export async function runTool(name, input, send) {
   if (name === "web_search") {
     send({ type: "step", kind: "search", text: input.purpose || input.query, query: input.query });
-    const r = await tvly.search(input.query, { searchDepth: "advanced", maxResults: 6, country: "united states" });
-    const results = (r.results || []).map((x) => ({ title: x.title, url: x.url, content: (x.content || "").slice(0, 700) }));
-    send({ type: "sources", sources: results.map((x) => ({ title: x.title, url: x.url, host: hostname(x.url) })) });
-    return JSON.stringify(results);
+    // The .gov search is a bonus: if it fails, use the main results alone.
+    const [main, official] = await Promise.all([
+      tvly.search(input.query, SEARCH_OPTIONS),
+      tvly.search(input.query, OFFICIAL_OPTIONS).catch(() => ({ results: [] })),
+    ]);
+    const results = mergeResults([official.results || [], main.results || []], hostname)
+      .map((x) => ({ title: x.title, url: x.url, official: x.official, host: x.host, content: (x.content || "").slice(0, 700) }));
+    send({ type: "sources", sources: results.map(({ title, url, host, official }) => ({ title, url, host, official })) });
+    return JSON.stringify(results.map(({ host, ...x }) => x));
   }
   if (name === "read_pages") {
     const urls = (input.urls || []).slice(0, 5);

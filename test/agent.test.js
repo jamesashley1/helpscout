@@ -19,18 +19,22 @@ const claudePlan = (l = "en") => {
   return p;
 };
 
-let requests, replies;
+let requests, replies, searches;
 const reply = (content, stop_reason = "tool_use") => ({ content, stop_reason });
 const toolUse = (id, name, input) => ({ type: "tool_use", id, name, input });
 
 beforeEach(() => {
   requests = [];
   replies = [];
+  searches = [];
   anthropic.beta.messages.create = async (params) => {
     requests.push(structuredClone(params));
     return replies.shift() ?? reply([toolUse("tu_x", "web_search", { query: "more" })]);
   };
-  tvly.search = async () => ({ results: [{ title: "211", url: "https://www.211.org", content: "Call 211" }] });
+  tvly.search = async (_q, opts) => {
+    searches.push(opts);
+    return { results: [{ title: "211", url: "https://www.211.org", content: "Call 211" }] };
+  };
   tvly.extract = async () => ({ results: [], failedResults: [] });
   globalThis.fetch = async () => ({ json: async () => [{ lat: "33.77", lon: "-84.29" }] });
 });
@@ -52,7 +56,11 @@ test("agent never forces a tool call and shows progress notes in the trace", asy
     assert.ok(r.betas.includes("thinking-display-updates-2026-08-18"));
   }
   assert.ok(events.some((e) => e.kind === "think" && e.text === "Looking for rent help first."));
-  assert.ok(events.some((e) => e.type === "sources"));
+  assert.ok(events.some((e) => e.type === "sources" && e.sources[0].official === true));
+  // Each web_search runs a filtered search and a .gov-only search.
+  assert.equal(searches.length, 2);
+  assert.ok(searches.some((o) => o.excludeDomains?.includes("facebook.com")));
+  assert.ok(searches.some((o) => o.includeDomains?.includes(".gov")));
   // The invalid plan went back to Claude as an error tool_result naming the problem.
   const fix = requests[2].messages.at(-1).content[0];
   assert.equal(fix.is_error, true);
