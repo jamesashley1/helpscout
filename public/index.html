@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelpScout</title>
+<meta name="claude:search" content="HelpScout is a hackathon prototype that turns a description of a hard situation into a local plan for getting help. It shows a live research trace, a today/this week/this month timeline, eligibility cards with sources, a map of nearby help, a document checklist and ready-to-use phone scripts, in English or Spanish. Social services finder, benefits navigator, caseworker assistant.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F6F62'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#FAF7F2; --paper:#FFFFFF; --ink:#24231F; --ink2:#5E5A52; --ink3:#9A948A;
+  --line:#E9E3D8; --accent:#2F6F62; --accent-soft:#E3EFEB; --accent-ink:#1F4D44;
+  --likely:#2F7A4F; --likely-bg:#E4F2E8; --possible:#A26A12; --possible-bg:#FBF0DC;
+  --unlikely:#7B776F; --unlikely-bg:#EFEDE8; --danger:#B4412F; --danger-bg:#FBE9E5;
+  --c-housing:#2F6F62; --c-food:#C0702A; --c-utilities:#C49A1C; --c-income:#4A6FA5;
+  --c-health:#B4506A; --c-jobs:#6B5FA8; --c-legal:#5F6B73; --c-other:#7A8C3A;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(40,35,25,.05),0 4px 16px rgba(40,35,25,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent-ink)}
+.hidden{display:none!important}
+
+/* header */
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:1000}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
+.pill.demo{background:var(--possible-bg);color:var(--possible)}
+.spacer{flex:1}
+.lang{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;padding:5px 14px;border-radius:99px;font-size:14px;color:var(--ink2);font-weight:600}
+.lang button.on{background:var(--accent);color:#fff}
+.ghost{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--ink2)}
+
+/* intake */
+.intake{max-width:760px;margin:0 auto;padding:72px 24px 60px}
+.intake h1{font-family:var(--serif);font-weight:500;font-size:46px;line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+.intake p.lede{font-size:19px;color:var(--ink2);margin:0 0 34px;max-width:560px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+textarea{width:100%;min-height:150px;border:0;outline:0;resize:vertical;font:inherit;font-size:18px;line-height:1.55;color:var(--ink);background:transparent}
+textarea::placeholder{color:var(--ink3)}
+.row{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.zip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.zip input{border:0;outline:0;background:transparent;font:inherit;font-size:16px;width:90px}
+.zip label{font-size:13px;color:var(--ink3);font-weight:600}
+.go{margin-left:auto;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:17px;padding:13px 26px;border-radius:12px;display:flex;align-items:center;gap:8px;transition:transform .15s}
+.go:hover{transform:translateY(-1px)}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.examples button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-size:14px;color:var(--ink2)}
+.examples button:hover{background:var(--paper);color:var(--ink)}
+.privacy{display:flex;gap:8px;align-items:center;margin-top:26px;font-size:14px;color:var(--ink3)}
+.powered{margin-top:48px;display:flex;gap:26px;font-size:13px;color:var(--ink3)}
+.powered b{color:var(--ink2)}
+
+/* results layout */
+.results{display:grid;grid-template-columns:300px minmax(0,1fr) 390px;gap:22px;padding:22px 28px 60px;max-width:1600px;margin:0 auto;align-items:start}
+@media (max-width:1250px){.results{grid-template-columns:280px minmax(0,1fr)}.mapcol{grid-column:1/-1}}
+@media (max-width:820px){.results{grid-template-columns:1fr;padding:16px}.intake h1{font-size:34px}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.sticky{position:sticky;top:78px}
+.ph{display:flex;align-items:center;gap:8px;padding:16px 18px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+
+/* trace */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 12px;border-bottom:1px solid var(--line)}
+.stat{text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px}
+.stat b{display:block;font-size:22px;font-family:var(--serif);font-weight:600;line-height:1.1}
+.stat span{font-size:11px;color:var(--ink3);font-weight:600}
+.trace{list-style:none;margin:0;padding:12px 14px 16px;max-height:calc(100vh - 260px);overflow:auto}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:7px 0;animation:in .35s ease both;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;left:13px;top:34px;bottom:-6px;width:2px;background:var(--line)}
+.step .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);z-index:1}
+.step.search .ic{background:#E8EEF7;border-color:#D3DEEE}
+.step.read .ic{background:var(--accent-soft);border-color:#CFE3DC}
+.step.think .ic{background:#F3EEF8;border-color:#E3DAEE}
+.step.map .ic{background:var(--possible-bg);border-color:#F2E0BC}
+.step.warn .ic{background:var(--danger-bg)}
+.step .tx{font-size:14px;color:var(--ink);padding-top:3px}
+.step.think .tx{color:var(--ink2);font-style:italic}
+.step .q{font-size:12px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace;margin-top:2px;word-break:break-word}
+.step.active .ic{animation:pulse 1.2s ease-in-out infinite}
+.favs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.fav{display:inline-flex;align-items:center;gap:5px;font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px 2px 3px;color:var(--ink2);text-decoration:none;animation:pop .3s ease both;max-width:100%}
+.fav img,.fav i{width:14px;height:14px;border-radius:3px;flex:none}
+.fav i{display:inline-grid;place-items:center;background:var(--line);font-style:normal;font-size:9px;font-weight:700;color:var(--ink2)}
+.fav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,111,98,.35)}50%{box-shadow:0 0 0 6px rgba(47,111,98,0)}}
+
+/* main column */
+.main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.crisis{display:flex;gap:14px;align-items:flex-start;background:var(--danger-bg);border:1px solid #F0C9C0;border-radius:var(--r);padding:16px 18px;color:#6E2418}
+.crisis b{display:block;font-size:17px;margin-bottom:2px}
+.crisis a{color:#6E2418;font-weight:700}
+.summary{padding:24px 26px}
+.summary .area{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.summary h2{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.01em;margin:6px 0 10px;line-height:1.2}
+.summary p{margin:0;font-size:17px;color:var(--ink2)}
+.verified{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink3)}
+
+.section-title{font-family:var(--serif);font-size:22px;font-weight:500;margin:4px 2px -6px;display:flex;align-items:baseline;gap:10px}
+.section-title small{font-family:var(--sans);font-size:13px;color:var(--ink3)}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 20px 20px;position:relative;gap:14px}
+@media (max-width:700px){.timeline{grid-template-columns:1fr}}
+.tl-col{position:relative}
+.tl-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tl-dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px currentColor;background:currentColor;flex:none}
+.tl-col.today{color:var(--danger)} .tl-col.this_week{color:var(--possible)} .tl-col.this_month{color:var(--accent)}
+.tl-head b{font-size:15px;color:var(--ink)}
+.tl-line{position:absolute;top:30px;left:28px;right:28px;height:2px;background:linear-gradient(90deg,var(--danger),var(--possible),var(--accent));opacity:.25}
+.tl-item{background:var(--bg);border:1px solid var(--line);border-left:3px solid currentColor;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--ink);cursor:pointer;animation:in .4s ease both;transition:background .15s}
+.tl-item:hover{background:#fff}
+.tl-item b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.tl-item span{display:block;font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.4}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;animation:in .45s ease both;transition:box-shadow .2s,transform .2s;border-top:4px solid var(--cat)}
+.card.hl{box-shadow:0 0 0 2px var(--cat),var(--shadow);transform:translateY(-2px)}
+.card-top{display:flex;gap:10px;align-items:flex-start}
+.cat{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--cat) 13%,white);flex:none}
+.card h3{margin:0;font-size:17px;line-height:1.25}
+.card .org{font-size:13px;color:var(--ink3)}
+.badge{display:inline-flex!important;margin-top:7px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.badge.likely{background:var(--likely-bg);color:var(--likely)}
+.badge.possible{background:var(--possible-bg);color:var(--possible)}
+.badge.unlikely{background:var(--unlikely-bg);color:var(--unlikely)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.benefit{font-family:var(--serif);font-size:18px;line-height:1.3}
+.reason{font-size:14px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.reason b{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.chip.deadline{background:var(--danger-bg);border-color:#F2D2CB;color:var(--danger);font-weight:600}
+.card-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.srcs{margin-left:auto;display:flex}
+.srcs .fav{padding:2px;margin-left:-4px;background:#fff}
+.srcs .fav span{display:none}
+
+/* checklist */
+.check{padding:18px 20px;display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+@media (max-width:700px){.check{grid-template-columns:1fr}}
+.ring{position:relative;width:110px;height:110px}
+.ring svg{transform:rotate(-90deg)}
+.ring .rl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .rl b{font-family:var(--serif);font-size:26px}
+.ring .rl small{font-size:11px;color:var(--ink3)}
+.docs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.doc{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.doc:hover{background:var(--bg)}
+.box-ck{width:20px;height:20px;border:2px solid var(--line);border-radius:6px;flex:none;display:grid;place-items:center;transition:all .2s;margin-top:1px}
+.doc.done .box-ck{background:var(--accent);border-color:var(--accent)}
+.doc.done .box-ck::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.doc .d-t{font-size:14.5px;font-weight:600}
+.doc.done .d-t{text-decoration:line-through;color:var(--ink3)}
+.doc .d-w{font-size:12.5px;color:var(--ink3)}
+
+/* map */
+#map{height:calc(100vh - 160px);min-height:420px;border-radius:0 0 var(--r) var(--r)}
+.mapcol .panel{overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:4px 18px 12px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .2s}
+.pin.hl{transform:rotate(-45deg) scale(1.3)}
+.pin svg{transform:rotate(45deg)}
+.home-pin{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 6px rgba(36,35,31,.15)}
+.leaflet-popup-content{font-family:var(--sans);font-size:13.5px;margin:12px 14px}
+.leaflet-popup-content b{font-size:14.5px}
+.leaflet-tile-pane{filter:saturate(.45) sepia(.18) brightness(1.03)}
+#map.notiles{background-color:#F3EFE7;background-image:
+  linear-gradient(#E6DFD2 2px,transparent 2px),linear-gradient(90deg,#E6DFD2 2px,transparent 2px),
+  linear-gradient(#ECE6DB 1px,transparent 1px),linear-gradient(90deg,#ECE6DB 1px,transparent 1px);
+  background-size:160px 160px,160px 160px,32px 32px,32px 32px}
+#map.notiles .leaflet-tile-pane{display:none}
+.maplist{padding:10px 14px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(30,28,24,.35);z-index:2000;display:flex;justify-content:flex-end;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.drawer{width:min(520px,100%);height:100%;background:var(--paper);padding:28px;overflow:auto;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.drawer h3{font-family:var(--serif);font-weight:500;font-size:26px;margin:4px 0 4px}
+.drawer .draft{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px;font-size:16px;line-height:1.6;margin:18px 0}
+.drawer .note{font-size:13px;color:var(--ink3)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:3000;animation:in .25s}
+.err{background:var(--danger-bg);color:var(--danger);border-radius:var(--r);padding:14px 18px}
+.skeleton{height:120px;border-radius:var(--r);background:linear-gradient(90deg,#F1ECE3 0%,#F8F4EE 50%,#F1ECE3 100%);background-size:200% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.translating{opacity:.45;pointer-events:none;transition:opacity .2s}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></div>
+    <span data-i="brand">HelpScout</span>
+  </div>
+  <span id="modePill" class="pill demo">Demo</span>
+  <div class="spacer"></div>
+  <button id="newBtn" class="ghost hidden" data-i="startOver">Start over</button>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" class="on">English</button>
+    <button data-lang="es">Español</button>
+  </div>
+</header>
+
+<!-- INTAKE -->
+<section id="intake" class="intake">
+  <h1 data-i="h1">Tell us what's going on.</h1>
+  <p class="lede" data-i="lede">Use your own words. We'll search for real help near you and turn it into a plan you can start today.</p>
+  <div class="box">
+    <textarea id="situation" data-ph="ph"></textarea>
+    <div class="row">
+      <div class="zip"><label data-i="zip">ZIP</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="30030"></div>
+      <button id="go" class="go"><span data-i="go">Find help</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div class="examples" id="examples"></div>
+  <div class="privacy">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+    <span data-i="privacy">Nothing you type is saved. In an emergency, call 911. For crisis support, call or text 988.</span>
+  </div>
+  <div class="powered"><span><b>Claude</b> <span data-i="pw1">reads, reasons and writes</span></span><span><b>Tavily</b> <span data-i="pw2">searches and reads the live web</span></span></div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="results hidden">
+  <aside class="sticky">
+    <div class="panel">
+      <div class="ph"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i="trace">Live research</span></div>
+      <div class="stats">
+        <div class="stat"><b id="sSearch">0</b><span data-i="searches">searches</span></div>
+        <div class="stat"><b id="sRead">0</b><span data-i="pages">pages read</span></div>
+        <div class="stat"><b id="sSrc">0</b><span data-i="sources">sources</span></div>
+      </div>
+      <ol id="trace" class="trace"></ol>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div id="planArea">
+      <div class="skeleton"></div>
+    </div>
+  </main>
+
+  <aside class="mapcol sticky">
+    <div class="panel">
+      <div class="ph"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="nearYou">Near you</span></div>
+      <div class="legend" id="legend"></div>
+      <div id="map"></div>
+    </div>
+  </aside>
+</section>
+
+<script>
+/* =====================================================================
+   i18n for UI chrome. Plan content comes translated from Claude.
+   ===================================================================== */
+const UI = {
+  en:{brand:"HelpScout",startOver:"Start over",h1:"Tell us what's going on.",lede:"Use your own words. We'll search for real help near you and turn it into a plan you can start today.",
+    ph:"For example: I lost my job two weeks ago and rent is due on the 1st. I have two kids...",zip:"ZIP",go:"Find help",
+    privacy:"Nothing you type is saved. In an emergency, call 911. For crisis support, call or text 988.",pw1:"reads, reasons and writes",pw2:"searches and reads the live web",
+    trace:"Live research",searches:"searches",pages:"pages read",sources:"sources",nearYou:"Near you",
+    yourPlan:"Your plan",today:"Today",this_week:"This week",this_month:"This month",programs:"Help you may qualify for",
+    programsSub:"Best fit first",docs:"What to gather",docsSub:"Tap to check off",ready:"ready",likely:"Likely eligible",possible:"Maybe eligible",unlikely:"Unlikely",
+    why:"Why:",draft:"Script",copy:"Copy",copied:"Copied",visit:"Website",call:"Call",deadline:"Deadline",
+    checked:"Sources checked today. Programs change, so call to confirm before you go.",draftTitle:"Ready to use",
+    draftNote:"Edit anything that isn't right. Read it out on the phone or paste it into the application.",close:"Close",
+    crisisT:"You don't have to handle this alone.",crisisB:"If you're in danger, call 911. For crisis support any time, call or text",
+    home:"Your area",sourcesN:"sources",demoBanner:"Sample run with example data. Add API keys to search live.",
+    usedFor:"For",cats:{housing:"housing",food:"food",utilities:"utilities",income:"income",health:"health",jobs:"jobs",legal:"legal",other:"other"},translating:"Translating…",
+    examples:["I lost my job and rent is due in 2 weeks","My power is about to be shut off","I need food for my kids this week","I'm a senior and can't afford my medication"]},
+  es:{brand:"HelpScout",startOver:"Empezar de nuevo",h1:"Cuéntanos qué está pasando.",lede:"Usa tus propias palabras. Buscaremos ayuda real cerca de ti y te daremos un plan para empezar hoy.",
+    ph:"Por ejemplo: Perdí mi trabajo hace dos semanas y la renta vence el día 1. Tengo dos hijos...",zip:"Código postal",go:"Buscar ayuda",
+    privacy:"No guardamos nada de lo que escribes. En una emergencia, llama al 911. Para apoyo en crisis, llama o envía un texto al 988.",pw1:"lee, razona y escribe",pw2:"busca y lee la web en vivo",
+    trace:"Investigación en vivo",searches:"búsquedas",pages:"páginas leídas",sources:"fuentes",nearYou:"Cerca de ti",
+    yourPlan:"Tu plan",today:"Hoy",this_week:"Esta semana",this_month:"Este mes",programs:"Ayuda para la que podrías calificar",
+    programsSub:"Las mejores opciones primero",docs:"Qué reunir",docsSub:"Toca para marcar",ready:"listo",likely:"Probablemente califica",possible:"Quizás califica",unlikely:"Poco probable",
+    why:"Por qué:",draft:"Guion",copy:"Copiar",copied:"Copiado",visit:"Sitio web",call:"Llamar",deadline:"Fecha límite",
+    checked:"Fuentes revisadas hoy. Los programas cambian, así que llama para confirmar antes de ir.",draftTitle:"Listo para usar",
+    draftNote:"Cambia lo que no sea correcto. Léelo por teléfono o pégalo en la solicitud.",close:"Cerrar",
+    crisisT:"No tienes que enfrentar esto solo.",crisisB:"Si estás en peligro, llama al 911. Para apoyo en crisis a cualquier hora, llama o envía un texto al",
+    home:"Tu zona",sourcesN:"fuentes",demoBanner:"Ejemplo con datos de muestra. Agrega las claves de API para buscar en vivo.",
+    usedFor:"Para",cats:{housing:"vivienda",food:"comida",utilities:"servicios",income:"ingresos",health:"salud",jobs:"empleo",legal:"legal",other:"otros"},translating:"Traduciendo…",
+    examples:["Perdí mi trabajo y la renta vence en 2 semanas","Me van a cortar la luz","Necesito comida para mis hijos esta semana","Soy mayor y no puedo pagar mis medicinas"]}
+};
+
+/* Category icons and colours */
+const CAT = {
+  housing:{c:"var(--c-housing)",hex:"#2F6F62",p:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
+  food:{c:"var(--c-food)",hex:"#C0702A",p:'<path d="M5 3v8a3 3 0 003 3v7"/><path d="M8 3v5M11 3v8a3 3 0 01-3 3"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>'},
+  utilities:{c:"var(--c-utilities)",hex:"#C49A1C",p:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'},
+  income:{c:"var(--c-income)",hex:"#4A6FA5",p:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'},
+  health:{c:"var(--c-health)",hex:"#B4506A",p:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z"/>'},
+  jobs:{c:"var(--c-jobs)",hex:"#6B5FA8",p:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>'},
+  legal:{c:"var(--c-legal)",hex:"#5F6B73",p:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>'},
+  other:{c:"var(--c-other)",hex:"#7A8C3A",p:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>'}
+};
+const icon = (cat,color="currentColor",size=18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(CAT[cat]||CAT.other).p}</svg>`;
+const STEP_IC = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  read:'<path d="M4 5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>',
+  think:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>',
+  map:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  warn:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
+  done:'<path d="M5 12l5 5 9-10"/>'
+};
+const stepIcon = k => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3a3833" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${STEP_IC[k]||STEP_IC.think}</svg>`;
+
+/* =====================================================================
+   State
+   ===================================================================== */
+let clientCrisis = false, lang = "en", live = false, plan = null, planByLang = {}, map = null, markers = {}, checked = new Set();
+let counts = {search:0, read:0, src:new Set()};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t = k => UI[lang][k] ?? k;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch { return u; } };
+
+function favicon(url, title){
+  const h = host(url);
+  return `<a class="fav" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(title||h)}">
+    <img src="https://www.google.com/s2/favicons?sz=32&domain=${esc(h)}" alt="" onerror="this.outerHTML='<i>${esc(h[0]?.toUpperCase()||"?")}</i>'"><span>${esc(h)}</span></a>`;
+}
+
+/* =====================================================================
+   Chrome / language
+   ===================================================================== */
+function applyUI(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  $("#examples").innerHTML = t("examples").map(e => `<button>${esc(e)}</button>`).join("");
+  $("#examples").querySelectorAll("button").forEach(b => b.onclick = () => { $("#situation").value = b.textContent; $("#situation").focus(); });
+  $("#modePill").textContent = live ? "Live" : "Demo";
+  $("#modePill").classList.toggle("demo", !live);
+}
+
+document.querySelectorAll(".lang button").forEach(b => b.onclick = async () => {
+  if (b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  applyUI();
+  if (plan) await translatePlan();
+});
+
+async function translatePlan(){
+  if (planByLang[lang]) { plan = planByLang[lang]; return renderPlan(false); }
+  if (!live) return;
+  $("#main").classList.add("translating");
+  try {
+    const r = await fetch("/api/translate", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({plan, language: lang === "es" ? "Spanish" : "English"})});
+    const j = await r.json();
+    if (j.plan) { planByLang[lang] = j.plan; plan = j.plan; renderPlan(false); }
+  } finally { $("#main").classList.remove("translating"); }
+}
+
+/* =====================================================================
+   Trace
+   ===================================================================== */
+let lastStep = null;
+function addStep(ev){
+  if (lastStep) lastStep.classList.remove("active");
+  const li = document.createElement("li");
+  li.className = `step ${ev.kind} active`;
+  li.innerHTML = `<div class="ic">${stepIcon(ev.kind)}</div><div><div class="tx">${esc(ev.text)}</div>
+    ${ev.query ? `<div class="q">"${esc(ev.query)}"</div>` : ""}
+    ${ev.urls ? `<div class="favs">${ev.urls.map(u => `<span class="fav"><i>${esc(u[0]?.toUpperCase())}</i><span>${esc(u)}</span></span>`).join("")}</div>` : ""}
+    <div class="favs"></div></div>`;
+  $("#trace").appendChild(li);
+  li.scrollIntoView({block:"nearest", behavior:"smooth"});
+  lastStep = li;
+  if (ev.kind === "search") $("#sSearch").textContent = ++counts.search;
+  if (ev.kind === "read") $("#sRead").textContent = (counts.read += (ev.urls?.length || 1));
+}
+function addSources(ev){
+  if (!lastStep) return;
+  const box = lastStep.querySelector(".favs:last-child");
+  ev.sources.forEach((s, i) => setTimeout(() => {
+    box.insertAdjacentHTML("beforeend", favicon(s.url, s.title));
+    counts.src.add(s.url); $("#sSrc").textContent = counts.src.size;
+  }, i * 90));
+}
+function finishTrace(){
+  if (lastStep) lastStep.classList.remove("active");
+  addStep({kind:"done", text: lang === "es" ? "Tu plan está listo" : "Your plan is ready"});
+  lastStep.classList.remove("active");
+}
+
+/* =====================================================================
+   Plan rendering
+   ===================================================================== */
+function renderPlan(animate = true){
+  const p = plan, d = animate ? 1 : 0;
+  const progs = p.programs || [];
+  const byId = Object.fromEntries(progs.map(x => [x.id, x]));
+  const order = {likely:0, possible:1, unlikely:2};
+  progs.sort((a,b) => (order[a.eligibility]??3) - (order[b.eligibility]??3));
+
+  const crisis = (p.crisis || clientCrisis) ?`<div class="crisis">${stepIcon("warn")}<div><b>${t("crisisT")}</b>${t("crisisB")} <a href="tel:988">988</a>. <a href="tel:211">211</a></div></div>` : "";
+  const demo = !live ? `<div class="chip" style="align-self:flex-start;background:var(--possible-bg);border-color:#F2E0BC;color:var(--possible)">${t("demoBanner")}</div>` : "";
+
+  const tl = ["today","this_week","this_month"].map(w => `
+    <div class="tl-col ${w}"><div class="tl-head"><span class="tl-dot"></span><b>${t(w)}</b></div>
+    ${(p.timeline||[]).filter(s => s.when === w).map((s,i) => `
+      <div class="tl-item" data-pid="${esc(s.program_id||"")}" style="animation-delay:${d*(.15+i*.08)}s">
+        <b>${esc(s.title)}</b>${s.detail ? `<span>${esc(s.detail)}</span>` : ""}</div>`).join("")}
+    </div>`).join("");
+
+  const cards = progs.map((x,i) => {
+    const c = CAT[x.category] || CAT.other;
+    return `<article class="panel card" id="card-${esc(x.id)}" data-pid="${esc(x.id)}" style="--cat:${c.c};animation-delay:${d*(.25+i*.1)}s">
+      <div class="card-top"><div class="cat">${icon(x.category, c.hex)}</div>
+        <div style="min-width:0"><h3>${esc(x.name)}</h3><div class="org">${esc(x.org)}</div>
+        <span class="badge ${x.eligibility}">${t(x.eligibility)}</span></div></div>
+      <div class="benefit">${esc(x.benefit)}</div>
+      <div class="reason"><b>${t("why")}</b> ${esc(x.reason)}</div>
+      <div class="meta">
+        ${x.deadline ? `<span class="chip deadline">${t("deadline")}: ${esc(x.deadline)}</span>` : ""}
+        ${x.phone ? `<a class="chip" href="tel:${esc(x.phone.replace(/[^\d+]/g,""))}">☎ ${esc(x.phone)}</a>` : ""}
+        ${x.website ? `<a class="chip" href="${esc(x.website)}" target="_blank" rel="noopener">↗ ${esc(host(x.website))}</a>` : ""}
+      </div>
+      <div class="card-foot">
+        ${x.draft ? `<button class="btn primary" data-draft="${esc(x.id)}">✎ ${t("draft")}</button>` : ""}
+        <div class="srcs" title="${(x.sources||[]).length} ${t("sourcesN")}">${(x.sources||[]).slice(0,4).map(s => favicon(s.url, s.title)).join("")}</div>
+      </div></article>`;
+  }).join("");
+
+  const docs = (p.documents||[]).map((x,i) => `
+    <li class="doc ${checked.has(i)?"done":""}" data-i="${i}"><span class="box-ck"></span>
+      <div><div class="d-t">${esc(x.item)}</div><div class="d-w">${esc(x.why || (t("usedFor")+": "+(x.program_ids||[]).map(id => byId[id]?.name||id).join(", ")))}</div></div></li>`).join("");
+
+  $("#planArea").innerHTML = `
+    <div class="main">
+      ${crisis}${demo}
+      <section class="panel summary"><div class="area">${esc(p.area_name||"")}</div>
+        <h2>${t("yourPlan")}</h2><p>${esc(p.summary)}</p>
+        <div class="verified">${stepIcon("done")} ${t("checked")}</div></section>
+
+      <div class="section-title">${t("yourPlan")} <small>${t("today")} → ${t("this_month")}</small></div>
+      <section class="panel timeline"><div class="tl-line"></div>${tl}</section>
+
+      <div class="section-title">${t("programs")} <small>${t("programsSub")}</small></div>
+      <section class="cards">${cards}</section>
+
+      <div class="section-title">${t("docs")} <small>${t("docsSub")}</small></div>
+      <section class="panel check"><div class="ring" id="ring"></div><ul class="docs">${docs}</ul></section>
+    </div>`;
+
+  // interactions
+  document.querySelectorAll(".tl-item").forEach(el => el.onclick = () => focusProgram(el.dataset.pid, true));
+  document.querySelectorAll(".card").forEach(el => {
+    el.onmouseenter = () => highlight(el.dataset.pid, true);
+    el.onmouseleave = () => highlight(el.dataset.pid, false);
+  });
+  document.querySelectorAll("[data-draft]").forEach(b => b.onclick = () => openDraft(byId[b.dataset.draft]));
+  document.querySelectorAll(".doc").forEach(el => el.onclick = () => {
+    const i = +el.dataset.i; checked.has(i) ? checked.delete(i) : checked.add(i);
+    el.classList.toggle("done"); drawRing();
+  });
+  drawRing();
+  renderMap();
+}
+
+function drawRing(){
+  const n = (plan.documents||[]).length, k = checked.size, R = 46, C = 2*Math.PI*R, pct = n ? k/n : 0;
+  $("#ring").innerHTML = `<svg width="110" height="110"><circle cx="55" cy="55" r="${R}" fill="none" stroke="#EFEAE1" stroke-width="10"/>
+    <circle cx="55" cy="55" r="${R}" fill="none" stroke="#2F6F62" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s ease"/></svg>
+    <div class="rl"><b>${k}/${n}</b><small>${t("ready")}</small></div>`;
+}
+
+function focusProgram(pid, scroll){
+  if (!pid) return;
+  const el = document.getElementById("card-"+pid);
+  if (el && scroll) el.scrollIntoView({behavior:"smooth", block:"center"});
+  highlight(pid, true); setTimeout(() => highlight(pid, false), 1600);
+  const m = markers[pid]; if (m && map) { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 13), {duration:.6}); m.openPopup(); }
+}
+function highlight(pid, on){
+  document.getElementById("card-"+pid)?.classList.toggle("hl", on);
+  markers[pid]?.getElement()?.querySelector(".pin")?.classList.toggle("hl", on);
+}
+
+/* =====================================================================
+   Map
+   ===================================================================== */
+function renderMap(){
+  if (!window.L) { $("#map").innerHTML = `<div style="padding:20px;color:var(--ink3)">Map unavailable</div>`; return; }
+  const progs = (plan.programs||[]).filter(p => p.lat && p.lng);
+  const center = plan.center || (progs[0] && {lat:progs[0].lat, lng:progs[0].lng}) || {lat:39.8, lng:-98.6};
+  if (!map) {
+    map = L.map("map", {zoomControl:true, scrollWheelZoom:false}).setView([center.lat, center.lng], 12);
+    addTiles();
+  }
+  Object.values(markers).forEach(m => m.remove()); markers = {};
+  if (plan.center) {
+    markers.__home = L.marker([plan.center.lat, plan.center.lng], {icon:L.divIcon({className:"", html:'<div class="home-pin"></div>', iconSize:[16,16], iconAnchor:[8,8]})})
+      .addTo(map).bindPopup(`<b>${t("home")}</b>`);
+  }
+  progs.forEach((p,i) => {
+    const c = CAT[p.category] || CAT.other;
+    const html = `<div class="pin" style="background:${c.hex}">${icon(p.category,"#fff",14)}</div>`;
+    setTimeout(() => {
+      const m = L.marker([p.lat, p.lng], {icon:L.divIcon({className:"", html, iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28]})})
+        .addTo(map).bindPopup(`<b>${esc(p.name)}</b><br><span style="color:#777">${esc(p.address||"")}</span><br><span class="badge ${p.eligibility}" style="display:inline-flex;margin-top:6px">${t(p.eligibility)}</span>`);
+      m.on("click", () => focusProgram(p.id, true));
+      markers[p.id] = m;
+    }, 400 + i*180);
+  });
+  const pts = progs.map(p => [p.lat, p.lng]); if (plan.center) pts.push([plan.center.lat, plan.center.lng]);
+  if (pts.length > 1) map.fitBounds(pts, {padding:[40,40], maxZoom:13}); else map.setView([center.lat, center.lng], 12);
+  setTimeout(() => map.invalidateSize(), 50);
+
+  const cats = [...new Set((plan.programs||[]).map(p => p.category))];
+  $("#legend").innerHTML = cats.map(c => `<span><i style="background:${(CAT[c]||CAT.other).hex}"></i>${esc((UI[lang].cats||{})[c]||c)}</span>`).join("");
+}
+
+/* =====================================================================
+   Draft drawer
+   ===================================================================== */
+function openDraft(p){
+  const s = document.createElement("div");
+  s.className = "scrim";
+  s.innerHTML = `<div class="drawer"><div class="pill">${t("draftTitle")}</div><h3>${esc(p.name)}</h3><div class="org" style="color:var(--ink3)">${esc(p.org)}</div>
+    <div class="draft" contenteditable="true">${esc(p.draft)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="cp">${t("copy")}</button>
+      ${p.phone ? `<a class="btn" href="tel:${esc(p.phone.replace(/[^\d+]/g,""))}">☎ ${t("call")} ${esc(p.phone)}</a>` : ""}
+      ${p.website ? `<a class="btn" href="${esc(p.website)}" target="_blank" rel="noopener">↗ ${t("visit")}</a>` : ""}
+      <button class="btn" id="cl" style="margin-left:auto">${t("close")}</button></div>
+    <p class="note">${t("draftNote")}</p></div>`;
+  document.body.appendChild(s);
+  s.onclick = e => { if (e.target === s) s.remove(); };
+  s.querySelector("#cl").onclick = () => s.remove();
+  s.querySelector("#cp").onclick = async () => {
+    try { await navigator.clipboard.writeText(s.querySelector(".draft").innerText); } catch {}
+    toast(t("copied"));
+  };
+}
+function toast(msg){ const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 1600); }
+
+/* =====================================================================
+   Run: live (SSE over POST) or demo (replay)
+   ===================================================================== */
+function handle(ev){
+  if (ev.type === "step") addStep(ev);
+  else if (ev.type === "sources") addSources(ev);
+  else if (ev.type === "plan") { plan = ev.plan; planByLang = {[lang]: plan}; finishTrace(); renderPlan(true); }
+  else if (ev.type === "error") { finishTrace(); $("#planArea").innerHTML = `<div class="err">${esc(ev.message)}</div>`; }
+}
+
+function reset(){
+  plan = null; planByLang = {}; checked = new Set(); counts = {search:0, read:0, src:new Set()}; lastStep = null;
+  $("#trace").innerHTML = ""; ["#sSearch","#sRead","#sSrc"].forEach(s => $(s).textContent = "0");
+  $("#planArea").innerHTML = `<div class="skeleton"></div><div class="skeleton" style="margin-top:22px;height:200px"></div>`;
+  if (map) { Object.values(markers).forEach(m => m.remove()); markers = {}; }
+}
+
+async function run(){
+  const situation = $("#situation").value.trim() || DEMO.situation[lang];
+  const zip = $("#zip").value.trim() || "30030";
+  reset();
+  $("#intake").classList.add("hidden"); $("#results").classList.remove("hidden"); $("#newBtn").classList.remove("hidden");
+  window.scrollTo(0,0);
+  if (!map) setTimeout(initEmptyMap, 30);
+
+  // Client-side safety net: show crisis lines immediately on obvious signals.
+  clientCrisis = /suicid|kill myself|end my life|hurt myself|abus|matarme/i.test(situation);
+  if (clientCrisis) {
+    $("#planArea").insertAdjacentHTML("afterbegin", `<div class="crisis" style="margin-bottom:22px">${stepIcon("warn")}<div><b>${t("crisisT")}</b>${t("crisisB")} <a href="tel:988">988</a>.</div></div>`);
+  }
+
+  if (!live) return playDemo();
+
+  const res = await fetch("/api/plan", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({situation, zip, language: lang === "es" ? "Spanish" : "English"})});
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  while (true) {
+    const {value, done} = await reader.read(); if (done) break;
+    buf += dec.decode(value, {stream:true});
+    const parts = buf.split("\n\n"); buf = parts.pop();
+    for (const part of parts) if (part.startsWith("data: ")) { try { handle(JSON.parse(part.slice(6))); } catch {} }
+  }
+}
+
+function addTiles(){
+  // If remote tiles are blocked (e.g. a sandboxed preview), fall back to a drawn street grid.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution:'&copy; OpenStreetMap contributors', maxZoom:19})
+    .on("tileerror", () => map.getContainer().classList.add("notiles")).addTo(map);
+}
+function initEmptyMap(){
+  if (!window.L || map) return;
+  map = L.map("map", {scrollWheelZoom:false}).setView([33.77, -84.3], 11);
+  addTiles();
+}
+
+function playDemo(){
+  const steps = DEMO.trace[lang];
+  let tt = 300;
+  steps.forEach(ev => { setTimeout(() => handle(ev), tt); tt += ev.type === "sources" ? 500 : (ev.kind === "read" ? 1300 : 900); });
+  setTimeout(() => {
+    planByLang = {en: DEMO.plan_en, es: DEMO.plan_es};
+    plan = planByLang[lang]; finishTrace(); renderPlan(true);
+  }, tt + 300);
+}
+
+$("#go").onclick = run;
+$("#situation").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+$("#newBtn").onclick = () => { $("#results").classList.add("hidden"); $("#intake").classList.remove("hidden"); $("#newBtn").classList.add("hidden"); };
+
+/* =====================================================================
+   DEMO DATA. Sample content for an offline walkthrough. Program names marked
+   "sample" are placeholders, not real listings. Live mode replaces all of this.
+   ===================================================================== */
+const DEMO = {
+  situation:{
+    en:"I got laid off two weeks ago. Rent is $1,400 and due on the 1st and I only have about $600. I have two kids, 6 and 9. Our power bill is behind too.",
+    es:"Me despidieron hace dos semanas. La renta es de $1,400 y vence el día 1, y solo tengo unos $600. Tengo dos hijos de 6 y 9 años. También estamos atrasados con la luz."
+  },
+  trace:{en:[], es:[]},
+  plan_en:null, plan_es:null
+};
+(function buildDemo(){
+  const S = (title,url) => ({title,url,host:host(url)});
+  const mk = L => [
+    {type:"step",kind:"think",text:L?"Leyendo tu situación":"Reading your situation"},
+    {type:"step",kind:"think",text:L?"Veo tres necesidades urgentes: renta, luz y comida para dos niños. También desempleo.":"I see three urgent needs: rent, the power bill, and food for two kids. Plus lost income."},
+    {type:"step",kind:"search",text:L?"Ayuda con la renta en el condado de DeKalb":"Rent assistance in DeKalb County",query:"emergency rental assistance DeKalb County GA"},
+    {type:"sources",sources:[S("DeKalb County","https://www.dekalbcountyga.gov"),S("United Way of Greater Atlanta","https://www.unitedwayatlanta.org"),S("Georgia DCA","https://www.dca.ga.gov"),S("211","https://www.211.org")]},
+    {type:"step",kind:"search",text:L?"Ayuda con la factura de luz":"Help with the power bill",query:"LIHEAP energy assistance Georgia apply"},
+    {type:"sources",sources:[S("Georgia DHS","https://dhs.georgia.gov"),S("Benefits.gov","https://www.benefits.gov"),S("ACF","https://www.acf.hhs.gov")]},
+    {type:"step",kind:"search",text:L?"Beneficios de comida para familias":"Food benefits for families",query:"SNAP apply Georgia Gateway families"},
+    {type:"sources",sources:[S("Georgia Gateway","https://gateway.ga.gov"),S("USDA FNS","https://www.fns.usda.gov"),S("Atlanta Community Food Bank","https://acfb.org")]},
+    {type:"step",kind:"search",text:L?"Beneficio de desempleo":"Unemployment benefits",query:"Georgia unemployment insurance claim laid off"},
+    {type:"sources",sources:[S("Georgia DOL","https://dol.georgia.gov"),S("CareerOneStop","https://www.careeronestop.org")]},
+    {type:"step",kind:"read",text:L?"Confirmando requisitos en sitios oficiales":"Confirming eligibility on official pages",urls:["dol.georgia.gov","gateway.ga.gov","dhs.georgia.gov"]},
+    {type:"step",kind:"search",text:L?"Despensas de comida cerca de 30030":"Food pantries near 30030",query:"food pantry Decatur GA 30030 open this week"},
+    {type:"sources",sources:[S("Atlanta Community Food Bank","https://acfb.org"),S("Decatur GA","https://www.decaturga.com")]},
+    {type:"step",kind:"read",text:L?"Leyendo horarios y direcciones":"Reading hours and addresses",urls:["acfb.org","unitedwayatlanta.org"]},
+    {type:"step",kind:"think",text:L?"Ordenando por urgencia: la renta vence primero.":"Ordering by urgency: rent is due first."},
+    {type:"step",kind:"map",text:L?"Ubicando lugares en el mapa":"Placing locations on the map"}
+  ];
+  DEMO.trace.en = mk(false); DEMO.trace.es = mk(true);
+
+  const center = {lat:33.7748, lng:-84.2963};
+  const base = [
+    {id:"rent",category:"housing",eligibility:"likely",lat:33.7735,lng:-84.2953,phone:null,website:"https://www.unitedwayatlanta.org",address:"Sample location, Decatur, GA",
+      sources:[S("United Way of Greater Atlanta","https://www.unitedwayatlanta.org"),S("DeKalb County","https://www.dekalbcountyga.gov")]},
+    {id:"ui",category:"income",eligibility:"likely",lat:33.7905,lng:-84.2810,phone:null,website:"https://dol.georgia.gov",address:"Sample career center, Decatur, GA",
+      sources:[S("Georgia DOL","https://dol.georgia.gov")]},
+    {id:"snap",category:"food",eligibility:"likely",lat:33.7650,lng:-84.2730,phone:null,website:"https://gateway.ga.gov",address:"Sample DFS office, Decatur, GA",
+      sources:[S("Georgia Gateway","https://gateway.ga.gov"),S("USDA FNS","https://www.fns.usda.gov")]},
+    {id:"pantry",category:"food",eligibility:"likely",lat:33.7815,lng:-84.3120,phone:null,website:"https://acfb.org",address:"Sample pantry, Decatur, GA",
+      sources:[S("Atlanta Community Food Bank","https://acfb.org")]},
+    {id:"liheap",category:"utilities",eligibility:"possible",lat:33.7580,lng:-84.3010,phone:null,website:"https://dhs.georgia.gov",address:"Sample community action agency, Decatur, GA",
+      sources:[S("Georgia DHS","https://dhs.georgia.gov"),S("ACF","https://www.acf.hhs.gov")]},
+    {id:"211",category:"other",eligibility:"likely",phone:"211",website:"https://www.211.org",address:null,
+      sources:[S("211","https://www.211.org")]}
+  ];
+  const txt = {
+    en:{
+      area:"Decatur · DeKalb County, GA",
+      summary:"Losing your job with rent due and two kids at home is a lot. The good news: you likely qualify for several programs, and two of them can move fast. Start with rent help and your unemployment claim today. Food help can start this week.",
+      p:{
+        rent:["Emergency Rent Help (sample)","United Way / county partner","One-time payment toward past-due or upcoming rent, paid to your landlord","You lost income recently and have kids at home, which are the main things these funds look for.","Before the 1st",["Lease","Photo ID","Proof of job loss"],"Hi, I'm calling about emergency rent help. I was laid off two weeks ago and my rent of $1,400 is due on the 1st. I have about $600. I have two children, 6 and 9. Can you tell me how to apply and whether there's anything I should do before the 1st?"],
+        ui:["Unemployment Insurance","Georgia Department of Labor","Weekly payments while you look for work","You were laid off, not fired for cause, which is who this program is for.","File as soon as possible",["Photo ID","Social Security number","Last employer's name and address"],"I was laid off on [date] from [employer]. I'm filing my first claim for unemployment. My last day was [date] and the reason was a layoff."],
+        snap:["SNAP Food Benefits","Georgia DFS via Georgia Gateway","Monthly money on an EBT card for groceries","A family of three with income suddenly near zero is very likely under the limit.",null,["Photo ID","Proof of income or job loss","Kids' birth certificates or SS cards"],"I'm applying for SNAP for my household of three: me and my two children, ages 6 and 9. I lost my job two weeks ago and currently have no income."],
+        pantry:["Neighborhood Food Pantry (sample)","Atlanta Community Food Bank partner","Free groceries this week, no paperwork at most sites","Pantries serve anyone in need nearby. No income proof is usually needed.","Check hours before you go",[],"Hi, I'd like to come by the pantry this week. What days and hours are you open, and do I need to bring anything?"],
+        liheap:["Energy Bill Assistance (LIHEAP)","Local community action agency","Help paying a past-due power bill","You likely qualify on income, but funding opens in seasons and can run out.","Funding is seasonal",["Recent power bill","Photo ID","Proof of income"],"I'm behind on my power bill and recently lost my job. I have two kids at home. Is LIHEAP funding open right now, and how do I apply?"],
+        "211":["Call or text 211","United Way 211","A local specialist who can find more help and check what's open today","Anyone can use 211. It's free and confidential.",null,[],"Hi, I was laid off two weeks ago. I'm behind on rent and my power bill, and I have two kids. Can you help me find what's open near zip 30030?"]
+      },
+      tl:[["today","Call 211 or the rent help line","Ask about funds open before the 1st.","rent"],["today","File your unemployment claim","It takes about 30 minutes online.","ui"],["this_week","Apply for SNAP","Apply on Georgia Gateway. Benefits are backdated to your application day.","snap"],["this_week","Visit the food pantry","Groceries while SNAP is processing.","pantry"],["this_week","Call about LIHEAP","Ask your power company about a payment plan too.","liheap"],["this_month","Keep weekly unemployment certifications","Missing one can pause payments.","ui"]],
+      docs:[["Photo ID","Used for almost every program",["rent","ui","snap","liheap"]],["Lease or rental agreement",null,["rent"]],["Proof of job loss","A layoff letter or final pay stub",["rent","ui","snap"]],["Recent power bill",null,["liheap"]],["Kids' birth certificates or Social Security cards",null,["snap"]],["Social Security number",null,["ui"]]]
+    },
+    es:{
+      area:"Decatur · Condado de DeKalb, GA",
+      summary:"Perder el trabajo con la renta por vencer y dos niños en casa es mucho. La buena noticia es que probablemente calificas para varios programas, y dos pueden avanzar rápido. Empieza hoy con la ayuda de renta y tu solicitud de desempleo. La ayuda con comida puede empezar esta semana.",
+      p:{
+        rent:["Ayuda de emergencia con la renta (muestra)","United Way / socio del condado","Un pago único para renta atrasada o próxima, enviado a tu arrendador","Perdiste ingresos hace poco y tienes niños en casa, que es lo principal que buscan estos fondos.","Antes del día 1",["Contrato de renta","Identificación con foto","Prueba de despido"],"Hola, llamo por la ayuda de emergencia con la renta. Me despidieron hace dos semanas y mi renta de $1,400 vence el día 1. Tengo unos $600. Tengo dos hijos de 6 y 9 años. ¿Cómo puedo solicitar y hay algo que deba hacer antes del día 1?"],
+        ui:["Seguro de desempleo","Departamento de Trabajo de Georgia","Pagos semanales mientras buscas trabajo","Te despidieron por recorte, no por una falta, y para eso es este programa.","Solicita lo antes posible",["Identificación con foto","Número de Seguro Social","Nombre y dirección de tu último empleador"],"Me despidieron el [fecha] de [empleador]. Estoy presentando mi primera solicitud de desempleo. Mi último día fue el [fecha] y el motivo fue un recorte de personal."],
+        snap:["Beneficios de comida SNAP","DFS de Georgia por Georgia Gateway","Dinero mensual en una tarjeta EBT para comprar comida","Una familia de tres con ingresos casi en cero muy probablemente está bajo el límite.",null,["Identificación con foto","Prueba de ingresos o despido","Actas de nacimiento o tarjetas de Seguro Social de los niños"],"Solicito SNAP para mi hogar de tres personas: yo y mis dos hijos de 6 y 9 años. Perdí mi trabajo hace dos semanas y ahora no tengo ingresos."],
+        pantry:["Despensa de comida del barrio (muestra)","Socio del Atlanta Community Food Bank","Comida gratis esta semana, sin papeles en la mayoría de los lugares","Las despensas atienden a cualquier persona cercana que lo necesite. Casi nunca piden prueba de ingresos.","Revisa el horario antes de ir",[],"Hola, quisiera pasar por la despensa esta semana. ¿Qué días y a qué hora abren, y necesito llevar algo?"],
+        liheap:["Ayuda con la factura de energía (LIHEAP)","Agencia local de acción comunitaria","Ayuda para pagar una factura de luz atrasada","Probablemente calificas por ingresos, pero los fondos abren por temporadas y se pueden acabar.","Los fondos son por temporada",["Factura de luz reciente","Identificación con foto","Prueba de ingresos"],"Estoy atrasado con la factura de luz y hace poco perdí mi trabajo. Tengo dos niños en casa. ¿Hay fondos de LIHEAP disponibles ahora y cómo solicito?"],
+        "211":["Llama o envía un texto al 211","United Way 211","Una persona especializada que encuentra más ayuda y revisa qué está abierto hoy","Cualquiera puede usar el 211. Es gratis y confidencial.",null,[],"Hola, me despidieron hace dos semanas. Estoy atrasado con la renta y la luz, y tengo dos hijos. ¿Me puede ayudar a encontrar qué hay abierto cerca del código postal 30030?"]
+      },
+      tl:[["today","Llama al 211 o a la línea de ayuda con la renta","Pregunta por fondos disponibles antes del día 1.","rent"],["today","Solicita el desempleo","Toma unos 30 minutos en línea.","ui"],["this_week","Solicita SNAP","Solicita en Georgia Gateway. Los beneficios cuentan desde el día que solicitas.","snap"],["this_week","Ve a la despensa de comida","Comida mientras se procesa SNAP.","pantry"],["this_week","Llama por LIHEAP","Pregunta también a la compañía de luz por un plan de pagos.","liheap"],["this_month","Haz tus certificaciones semanales de desempleo","Si faltas una, los pagos se pueden detener.","ui"]],
+      docs:[["Identificación con foto","Se usa en casi todos los programas",["rent","ui","snap","liheap"]],["Contrato de renta",null,["rent"]],["Prueba de despido","Una carta de despido o el último talón de pago",["rent","ui","snap"]],["Factura de luz reciente",null,["liheap"]],["Actas de nacimiento o tarjetas de Seguro Social de los niños",null,["snap"]],["Número de Seguro Social",null,["ui"]]]
+    }
+  };
+  const build = L => {
+    const T = txt[L];
+    return {
+      area_name:T.area, summary:T.summary, crisis:false, center,
+      programs: base.map(b => { const [name,org,benefit,reason,deadline,documents,draft] = T.p[b.id]; return {...b,name,org,benefit,reason,deadline,documents,draft}; }),
+      timeline: T.tl.map(([when,title,detail,program_id]) => ({when,title,detail,program_id})),
+      documents: T.docs.map(([item,why,program_ids]) => ({item,why,program_ids}))
+    };
+  };
+  DEMO.plan_en = build("en"); DEMO.plan_es = build("es");
+})();
+
+/* =====================================================================
+   Boot: detect whether the server has keys
+   ===================================================================== */
+(async () => {
+  try {
+    const r = await fetch("/api/health", {cache:"no-store"});
+    if (r.ok) { const j = await r.json(); live = !!j.live; }
+  } catch {}
+  applyUI();
+})();
+applyUI();
+</script>
+</body>
+</html>
