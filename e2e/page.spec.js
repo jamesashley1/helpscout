@@ -128,3 +128,37 @@ test("live mode: the rate limit message is shown", async ({ page }) => {
   await page.locator("#go").click();
   await expect(page.locator(".err")).toContainText("limit of 20 requests");
 });
+
+test("in demo mode, the other languages say they need live mode", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#moreLang").click();
+  await expect(page.locator("#langMenu button")).toHaveCount(9);
+  await page.locator('#langMenu [data-lang="vi"]').click();
+  await expect(page.locator(".toast")).toContainText("need live mode");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("live mode: More languages translates the page, and Arabic reads right to left", async ({ page }) => {
+  await page.route("/api/health", (r) => r.fulfill({ json: { ok: true, live: true } }));
+  await page.route("/api/ui", async (r) => {
+    const { language } = r.request().postDataJSON();
+    const h1 = { vi: "Hãy cho chúng tôi biết chuyện gì đang xảy ra.", ar: "أخبرنا بما يحدث." }[language];
+    await r.fulfill({ json: { strings: { h1, moreLangs: "…" } } });
+  });
+  await page.goto("/");
+  await expect(page.locator("#modePill")).toHaveText("Live");
+  await page.locator("#moreLang").click();
+  await page.locator('#langMenu [data-lang="vi"]').click();
+  await expect(page.locator("h1")).toHaveText(/Hãy cho/);
+  await expect(page.locator("#moreLang")).toContainText("Tiếng Việt");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  // Strings the translation left out fall back to English.
+  await expect(page.locator("#go")).toContainText("Find help");
+  await expect(page.locator("#moreLang")).toHaveClass(/on/);
+  await page.locator("#moreLang").click();
+  await page.locator('#langMenu [data-lang="ar"]').click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("#moreLang")).not.toHaveClass(/on/);
+});

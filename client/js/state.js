@@ -1,6 +1,6 @@
 // Shared mutable state for the page. Modules read and write these fields directly.
 export const state = {
-  lang: "en",          // "en" | "es"
+  lang: "en",          // a code from contract/languages.json
   live: false,         // true when /api/health reports the server has keys
   plan: null,          // the plan currently shown (see contract/plan.schema.json)
   planByLang: {},      // cached plans per language, so switching back is instant

@@ -53,8 +53,22 @@ Each visitor (IP address) gets `PLAN_LIMIT_PER_HOUR` plan runs (default 20) and 
 
 If the client closes the request (the page is closed, or the person starts over), the server stops the agent at its next step.
 
+## Languages
+
+`contract/languages.json` lists the languages the page offers. Each entry has a `code` (used by the page and by `/api/ui`), a `name` (the English name, sent as `language` to `/api/plan` and `/api/translate`) and a `label` written in the language itself. Entries with `short` (English and Spanish) are on the header toggle; the rest are in the "More languages" menu. `dir: "rtl"` marks right-to-left languages.
+
+The server accepts only names and codes from this list. `/api/plan` falls back to English for any other `language`; `/api/translate` and `/api/ui` answer 400.
+
+`contract/ui-strings.json` holds the page's own words in English and Spanish. Both sides read it.
+
+## `POST /api/ui`
+
+Request body: `{ "language": "vi" }`
+
+Response: `{ "strings": { ... } }`: the page's own words in that language, with the same keys as the English strings in `contract/ui-strings.json`. English and Spanish come straight from that file. Other languages are translated from the English strings by Claude the first time anyone asks, then kept in memory until the server restarts. A translated string that is missing or has lost a placeholder such as `{zip}` is replaced by the English one. Shares the translation rate limit. Without API keys only `en` and `es` work.
+
 ## `POST /api/translate`
 
-Request body: `{ "plan": <plan>, "language": "Spanish" }`
+Request body: `{ "plan": <plan>, "language": "Spanish" }` (`language` is a `name` from `contract/languages.json`)
 
 Response: `{ "plan": <plan> }` with every human-readable string translated. Ids, enums, URLs, phone numbers, addresses and coordinates come back unchanged. On failure it returns `{ "error": "..." }` with status 400 (no keys) or 500.

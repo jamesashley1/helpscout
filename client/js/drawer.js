@@ -11,7 +11,7 @@ export function openDraft(p) {
       ${p.phone ? `<a class="btn primary" href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${t("call")} ${esc(p.phone)}</a>` : ""}
       <button class="btn${p.phone ? "" : " primary"}" id="cp">${t("copy")}</button>
       ${p.website ? `<a class="btn" href="${esc(p.website)}" target="_blank" rel="noopener">${t("visit")}</a>` : ""}
-      <button class="btn" id="cl" style="margin-left:auto">${t("close")}</button></div>
+      <button class="btn" id="cl" style="margin-inline-start:auto">${t("close")}</button></div>
     <p class="note">${t("draftNote")}</p></div>`;
   document.body.appendChild(s);
   s.onclick = e => { if (e.target === s) s.remove(); };

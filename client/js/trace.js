@@ -43,7 +43,7 @@ export function addSources(ev) {
 // The plan is ready: mark the last step and fold the log away.
 export function finishTrace() {
   if (lastStep) lastStep.classList.remove("active");
-  addStep({ kind: "done", text: state.lang === "es" ? "Tu plan está listo" : "Your plan is ready" });
+  addStep({ kind: "done", text: t("planReady") });
   lastStep.classList.remove("active");
   finished = true;
   $("#research").open = false;

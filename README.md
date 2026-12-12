@@ -29,7 +29,7 @@ With no keys it runs in **Demo** mode: the same UI replays a sample run with exa
 | Map with category pins (hover a card to light its pin) | Addresses from Tavily extract, geocoded with OpenStreetMap |
 | Document checklist with progress ring | `plan.documents` (deduplicated by Claude) |
 | "What to say" drawer (editable, copy, call) | `program.draft` |
-| English / Español toggle | Re-renders the whole plan through `/api/translate` |
+| English / Español toggle, and a "More languages" menu (Chinese, Vietnamese, Korean, Tagalog, Russian, Arabic, Haitian Creole, French, Portuguese) | The page's words come from `/api/ui`; the plan is written in that language or re-rendered through `/api/translate`. Arabic switches the page to right-to-left. Demo mode has English and Spanish only. |
 | Crisis banner (988 / 911 / 211) | Claude's `crisis` flag plus a client-side keyword check |
 
 ## How it works
@@ -51,7 +51,7 @@ The key design choice: Claude finishes by calling `submit_plan`, whose input sch
 The project is split so frontend and backend work can go on separately. The two sides meet only at `contract/`.
 
 ```
-contract/            shared: the plan format, API docs and sample data
+contract/            shared: the plan format, API docs, sample data, the language list and the page's words
   API.md             endpoints and stream events
   plan.schema.json   the plan format (also Claude's submit_plan schema)
   fixtures/          a full sample run, used by demo mode and by the tests
@@ -65,7 +65,7 @@ client/              frontend: static files, no build step
   js/trace.js        live research panel
   js/map.js          Leaflet map
   js/drawer.js       "What to say" drawer
-  js/i18n.js         UI strings (English, Spanish)
+  js/i18n.js         loads the page's words: contract/ui-strings.json, or /api/ui for other languages
   js/share.js         print, copy and text the plan
   js/crisis.js        instant crisis-line check (English and Spanish)
   js/icons.js, state.js, util.js

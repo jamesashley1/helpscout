@@ -13,10 +13,13 @@ export function favicon(url, title, official = false) {
     <img src="https://www.google.com/s2/favicons?sz=32&domain=${esc(h)}" alt="" onerror="this.outerHTML='<i>${esc(h[0]?.toUpperCase() || "?")}</i>'"><span>${esc(h)}</span></a>`;
 }
 
-export function toast(msg) {
+// A short message at the bottom of the screen. Returns it, so a caller can remove it early.
+export function toast(msg, ms = 1600) {
   const el = document.createElement("div");
   el.className = "toast";
+  el.setAttribute("role", "status");
   el.textContent = msg;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1600);
+  setTimeout(() => el.remove(), ms);
+  return el;
 }

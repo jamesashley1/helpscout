@@ -14,6 +14,7 @@ import { SourceText, unverified } from "../lib/verify.js";
 import { systemPrompt, userMessage, translatePrompt, LAST_TURN_NOTICE } from "./prompt.js";
 import { TOOLS, submitPlanTool, runTool } from "./tools.js";
 import { markOfficialSources } from "./sources.js";
+import { UI_STRINGS, mergeTranslated } from "../lib/languages.js";
 
 // Short notes Claude writes between tool calls can come back as thinking
 // blocks instead of text. display "updates" returns them with their text, so
@@ -136,6 +137,43 @@ export async function translatePlan(plan, language) {
     });
   }
   throw new Error("Translation did not return a valid plan.");
+}
+
+// The page's own words (buttons, headings) in another language, translated
+// from the English strings once and kept for the life of the server. Only the
+// server's copy of the strings is translated, so no request can change what
+// other visitors see.
+const uiCache = new Map(); // language name -> Promise of strings
+
+export function translateUI(language) {
+  if (language === "English") return Promise.resolve(UI_STRINGS.en);
+  if (language === "Spanish") return Promise.resolve(UI_STRINGS.es);
+  if (!uiCache.has(language)) {
+    const p = askForStrings(language);
+    uiCache.set(language, p);
+    p.catch(() => uiCache.delete(language)); // try again on the next request
+  }
+  return uiCache.get(language);
+}
+
+async function askForStrings(language) {
+  const english = UI_STRINGS.en;
+  const tool = {
+    name: "submit_strings",
+    description: "Return the translated strings.",
+    input_schema: { type: "object", properties: { strings: { type: "object" } }, required: ["strings"] },
+  };
+  const messages = [{
+    role: "user",
+    content: `These are the labels and messages of a website that helps people in hard situations (job loss, eviction, hunger) find local help. Translate every string value into ${language}, in warm, plain words at about a 6th-grade reading level. Keep the same keys. Keep placeholders such as {zip} and {n} exactly as they are. Keep "HelpScout", 211, 911 and 988 unchanged. Return the result by calling submit_strings with the whole object as "strings".\n\n${JSON.stringify(english)}`,
+  }];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const resp = await ask({ tools: [tool], output_config: { effort: "low" }, messages });
+    const tu = resp.content.find((b) => b.type === "tool_use" && b.name === "submit_strings");
+    if (tu?.input?.strings && typeof tu.input.strings === "object") return mergeTranslated(english, tu.input.strings);
+    messages.push({ role: "assistant", content: resp.content }, { role: "user", content: "Call submit_strings with the translated strings." });
+  }
+  throw new Error("Translation did not return the strings.");
 }
 
 // Keep what the server added to the original (geocodes, official flags);

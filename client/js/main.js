@@ -1,6 +1,6 @@
 // Entry point: wires the intake form, language toggle and run flow together.
 import { state, resetState } from "./state.js";
-import { applyUI, languageName, t } from "./i18n.js";
+import { UI, applyUI, fillLanguageMenu, languageName, loadStrings, t } from "./i18n.js";
 import { $, esc, toast } from "./util.js";
 import { crisisSignal } from "./crisis.js";
 import { getHealth, streamPlan, translate } from "./api.js";
@@ -64,8 +64,19 @@ async function run() {
 }
 
 async function switchLanguage(code) {
-  if (code === state.lang) return;
+  if (!code || code === state.lang) return applyUI();
   const previous = state.lang;
+  // The demo has English and Spanish only; other languages need the server.
+  if (!state.live && !["en", "es"].includes(code)) { applyUI(); return toast(t("needsLive")); }
+  if (!UI[code]) {
+    // The first switch to a language asks the server to translate the page's words.
+    document.body.classList.add("switching");
+    const note = toast(t("loadingLang"), 60_000);
+    const err = await loadStrings(code);
+    note.remove();
+    document.body.classList.remove("switching");
+    if (err) { applyUI(); return toast(/limit/.test(err) ? err : t("translateFailed")); }
+  }
   state.lang = code;
   applyUI();
   paintLoading();
@@ -88,7 +99,9 @@ async function switchLanguage(code) {
   }
 }
 
+fillLanguageMenu();
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => switchLanguage(b.dataset.lang));
+document.querySelectorAll("#langMenu button").forEach(b => b.onclick = () => { $("#langMenu").hidePopover(); switchLanguage(b.dataset.lang); });
 $("#go").onclick = run;
 $("#situation").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
 $("#newBtn").onclick = () => {
