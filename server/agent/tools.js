@@ -46,9 +46,15 @@ export const TOOLS = [
   submitPlanTool,
 ];
 
-export async function runTool(name, input, send) {
+// Runs one search or read. ctx holds the run's send(), its SourceText (what
+// Claude has read, for checking the plan later) and a step counter.
+export async function runTool(name, input, ctx) {
+  const { send, sources } = ctx;
   if (name === "web_search") {
-    send({ type: "step", kind: "search", text: input.purpose || input.query, query: input.query });
+    // The step id lets the client attach these results to the right step when
+    // several searches run at once.
+    const id = ++ctx.steps;
+    send({ type: "step", id, kind: "search", text: input.purpose || input.query, query: input.query });
     // The .gov search is a bonus: if it fails, use the main results alone.
     const [main, official] = await Promise.all([
       tvly.search(input.query, SEARCH_OPTIONS),
@@ -56,14 +62,16 @@ export async function runTool(name, input, send) {
     ]);
     const results = mergeResults([official.results || [], main.results || []], hostname)
       .map((x) => ({ title: x.title, url: x.url, official: x.official, host: x.host, content: (x.content || "").slice(0, 700) }));
-    send({ type: "sources", sources: results.map(({ title, url, host, official }) => ({ title, url, host, official })) });
+    results.forEach((x) => sources.add(`${x.title}\n${x.content}`));
+    send({ type: "sources", step: id, sources: results.map(({ title, url, host, official }) => ({ title, url, host, official })) });
     return JSON.stringify(results.map(({ host, ...x }) => x));
   }
   if (name === "read_pages") {
     const urls = (input.urls || []).slice(0, 5);
-    send({ type: "step", kind: "read", text: input.purpose || `Reading ${urls.length} page${urls.length === 1 ? "" : "s"}`, urls: urls.map(hostname) });
+    send({ type: "step", id: ++ctx.steps, kind: "read", text: input.purpose || `Reading ${urls.length} page${urls.length === 1 ? "" : "s"}`, urls: urls.map(hostname) });
     const r = await tvly.extract(urls, { extractDepth: "basic" });
     const pages = (r.results || []).map((x) => ({ url: x.url, text: (x.rawContent || "").slice(0, 7000) }));
+    pages.forEach((x) => sources.add(x.text));
     const failed = (r.failedResults || []).map((x) => x.url);
     return JSON.stringify({ pages, failed });
   }

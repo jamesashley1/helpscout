@@ -60,3 +60,10 @@ export function mergeResults(lists, hostname) {
   out.sort((a, b) => Number(b.official) - Number(a.official));
   return out.slice(0, MAX_RESULTS);
 }
+
+// Marks each program's sources official or not, the same way search results
+// are marked, so the page can badge them. Runs after Claude submits the plan.
+export function markOfficialSources(plan, hostname) {
+  for (const p of plan.programs || []) for (const s of p.sources || []) s.official = isOfficial(hostname(s.url));
+  return plan;
+}

@@ -27,8 +27,8 @@ The response is a Server-Sent Events stream. Each message is a line `data: <json
 
 | `type` | Fields | Meaning |
 |---|---|---|
-| `step` | `kind`, `text`, optional `query`, optional `urls` | One thing the agent is doing. `kind` is one of `think`, `search`, `read`, `map`, `warn`. `query` comes with `search`; `urls` (hostnames) comes with `read`. The client also adds a `done` step of its own. |
-| `sources` | `sources: [{ title, url, host, official }]` | Search results for the `search` step just before it, government sites first. `official` is true for government sites and 211. It is optional: the demo fixtures leave it out. |
+| `step` | `kind`, `text`, optional `id`, optional `query`, optional `urls` | One thing the agent is doing. `kind` is one of `think`, `search`, `read`, `map`, `warn`. `query` comes with `search`; `urls` (hostnames) comes with `read`. `search` and `read` steps carry an `id`. The client also adds a `done` step of its own. |
+| `sources` | `step`, `sources: [{ title, url, host, official }]` | Results for the `search` step whose `id` is `step`, government sites first. Several searches can run at once, so these may not follow their step directly. `official` is true for government sites and 211. If `step` is missing, attach the results to the latest step. |
 | `plan` | `plan` | The finished plan. See below. |
 | `done` | | The stream is about to close. |
 | `error` | `message` | Something failed. The stream closes after this. |
@@ -41,8 +41,17 @@ A plan matches `plan.schema.json`, plus fields the server adds after geocoding, 
 
 - `center: { lat, lng } | null`, the location of the ZIP code
 - `programs[].lat`, `programs[].lng`, set only for programs whose `address` could be geocoded
+- `programs[].sources[].official`, true for government sites and 211
+
+The server also checks every `phone` and `address` against the search results and pages Claude read. Any it can't find there are set to null before the plan is sent, and a `warn` step says how many were removed.
 
 `fixtures/plan.en.json` is a complete example.
+
+### Rate limit and cancelling
+
+Each visitor (IP address) gets `PLAN_LIMIT_PER_HOUR` plan runs (default 20) and `TRANSLATE_LIMIT_PER_HOUR` translations (default 60) an hour. Past the limit, either endpoint answers `429` with `{ "error": "..." }` and a `Retry-After` header, before any stream starts.
+
+If the client closes the request (the page is closed, or the person starts over), the server stops the agent at its next step.
 
 ## `POST /api/translate`
 

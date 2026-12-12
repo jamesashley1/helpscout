@@ -20,12 +20,14 @@
         {
           "title": "United Way of Greater Atlanta",
           "url": "https://www.unitedwayatlanta.org",
-          "host": "unitedwayatlanta.org"
+          "host": "unitedwayatlanta.org",
+          "official": false
         },
         {
           "title": "DeKalb County",
           "url": "https://www.dekalbcountyga.gov",
-          "host": "dekalbcountyga.gov"
+          "host": "dekalbcountyga.gov",
+          "official": true
         }
       ],
       "name": "Ayuda de emergencia con la renta (muestra)",
@@ -53,7 +55,8 @@
         {
           "title": "Georgia DOL",
           "url": "https://dol.georgia.gov",
-          "host": "dol.georgia.gov"
+          "host": "dol.georgia.gov",
+          "official": true
         }
       ],
       "name": "Seguro de desempleo",
@@ -81,12 +84,14 @@
         {
           "title": "Georgia Gateway",
           "url": "https://gateway.ga.gov",
-          "host": "gateway.ga.gov"
+          "host": "gateway.ga.gov",
+          "official": true
         },
         {
           "title": "USDA FNS",
           "url": "https://www.fns.usda.gov",
-          "host": "fns.usda.gov"
+          "host": "fns.usda.gov",
+          "official": true
         }
       ],
       "name": "Beneficios de comida SNAP",
@@ -114,7 +119,8 @@
         {
           "title": "Atlanta Community Food Bank",
           "url": "https://acfb.org",
-          "host": "acfb.org"
+          "host": "acfb.org",
+          "official": false
         }
       ],
       "name": "Despensa de comida del barrio (muestra)",
@@ -138,12 +144,14 @@
         {
           "title": "Georgia DHS",
           "url": "https://dhs.georgia.gov",
-          "host": "dhs.georgia.gov"
+          "host": "dhs.georgia.gov",
+          "official": true
         },
         {
           "title": "ACF",
           "url": "https://www.acf.hhs.gov",
-          "host": "acf.hhs.gov"
+          "host": "acf.hhs.gov",
+          "official": true
         }
       ],
       "name": "Ayuda con la factura de energía (LIHEAP)",
@@ -169,7 +177,8 @@
         {
           "title": "211",
           "url": "https://www.211.org",
-          "host": "211.org"
+          "host": "211.org",
+          "official": true
         }
       ],
       "name": "Llama o envía un texto al 211",

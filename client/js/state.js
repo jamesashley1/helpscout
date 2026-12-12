@@ -6,12 +6,14 @@ export const state = {
   planByLang: {},      // cached plans per language, so switching back is instant
   clientCrisis: false, // set by the client-side keyword check in main.js
   checked: new Set(),  // indexes of ticked document checklist items
-  counts: { search: 0, read: 0, src: new Set() },
+  stepsDone: new Set(), // indexes (in plan.timeline) of steps marked done
+  counts: { search: 0, read: 0, src: new Set(), official: new Set() },
 };
 
 export function resetState() {
   state.plan = null;
   state.planByLang = {};
   state.checked = new Set();
-  state.counts = { search: 0, read: 0, src: new Set() };
+  state.stepsDone = new Set();
+  state.counts = { search: 0, read: 0, src: new Set(), official: new Set() };
 }

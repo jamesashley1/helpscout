@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HelpScout</title>
-<meta name="claude:search" content="HelpScout is a hackathon prototype that turns a description of a hard situation into a local plan for getting help. It shows a live research trace, a today/this week/this month timeline, eligibility cards with sources, a map of nearby help, a document checklist and ready-to-use phone scripts, in English or Spanish. Social services finder, benefits navigator, caseworker assistant.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F6F62'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<meta name="claude:search" content="HelpScout is a hackathon prototype that turns a description of a hard situation into a local plan for getting help. It shows a live research trace, a list of next steps grouped by today, this week and this month, eligibility cards with sources, a map of nearby help, a document checklist and ready-to-use phone scripts, in English or Spanish. Social services finder, benefits navigator, caseworker assistant.">
+<link rel="icon" type="image/svg+xml" href="img/mark.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
 <header>
-  <div class="logo">
-    <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></div>
-    <span data-i="brand">HelpScout</span>
-  </div>
+  <div class="logo"><img src="img/logo.svg" alt="HelpScout" width="140" height="33"></div>
   <span id="modePill" class="pill demo">Demo</span>
   <div class="spacer"></div>
   <button id="newBtn" class="ghost hidden" data-i="startOver">Start over</button>
   <div class="lang" role="group" aria-label="Language">
-    <button data-lang="en" class="on">English</button>
-    <button data-lang="es">Español</button>
+    <button data-lang="en" class="on" aria-label="English"><span class="long">English</span><span class="short">EN</span></button>
+    <button data-lang="es" aria-label="Español"><span class="long">Español</span><span class="short">ES</span></button>
   </div>
 </header>
 
@@ -47,29 +47,18 @@
   <div class="powered"><span><b>Claude</b> <span data-i="pw1">reads, reasons and writes</span></span><span><b>Tavily</b> <span data-i="pw2">searches and reads the live web</span></span></div>
 </section>
 
-<!-- RESULTS -->
+<!-- RESULTS: the plan (with the search log under it), and the map -->
 <section id="results" class="results hidden">
-  <aside class="sticky">
-    <div class="panel">
-      <div class="ph"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i="trace">Live research</span></div>
-      <div class="stats">
-        <div class="stat"><b id="sSearch">0</b><span data-i="searches">searches</span></div>
-        <div class="stat"><b id="sRead">0</b><span data-i="pages">pages read</span></div>
-        <div class="stat"><b id="sSrc">0</b><span data-i="sources">sources</span></div>
-      </div>
+  <div class="work">
+    <div id="planArea"></div>
+    <details class="research" id="research" open>
+      <summary id="researchSum"></summary>
       <ol id="trace" class="trace"></ol>
-    </div>
-  </aside>
-
-  <main class="main" id="main">
-    <div id="planArea">
-      <div class="skeleton"></div>
-    </div>
-  </main>
-
-  <aside class="mapcol sticky">
-    <div class="panel">
-      <div class="ph"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i="nearYou">Near you</span></div>
+    </details>
+  </div>
+  <aside class="mapcol">
+    <div class="mapbox">
+      <h2 data-i="nearYou">Where to go</h2>
       <div class="legend" id="legend"></div>
       <div id="map"></div>
     </div>

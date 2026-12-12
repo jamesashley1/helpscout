@@ -109,3 +109,71 @@ test("a directional abbreviation doesn't cut the address short", async () => {
   const { addressQueries } = await import("../server/lib/geocode.js");
   assert.equal(addressQueries("123 N. Decatur Rd., Decatur, GA 30030")[0].q, "123 N Decatur Rd, Decatur, GA 30030");
 });
+
+
+test("plan requests use the configured effort and prompt caching", async () => {
+  replies.push(reply([toolUse("tu_1", "submit_plan", claudePlan())]));
+  await runAgent({ situation: "x", zip: "30030", language: "English" }, () => {});
+  assert.deepEqual(requests[0].output_config, { effort: "medium" });
+  assert.deepEqual(requests[0].cache_control, { type: "ephemeral" });
+});
+
+test("searches from one turn run at the same time, and sources name their step", async () => {
+  let running = 0, overlap = 0;
+  tvly.search = async (_q, opts) => {
+    running++; overlap = Math.max(overlap, running);
+    await new Promise((r) => setTimeout(r, 20));
+    running--;
+    return { results: [{ title: "DFCS", url: `https://dfcs.georgia.gov/${opts.includeDomains ? "gov" : "main"}`, content: "" }] };
+  };
+  replies.push(
+    reply([toolUse("tu_a", "web_search", { query: "rent" }), toolUse("tu_b", "web_search", { query: "food" })]),
+    reply([toolUse("tu_c", "submit_plan", claudePlan())]),
+  );
+  const events = [];
+  await runAgent({ situation: "x", zip: "30030", language: "English" }, (e) => events.push(e));
+  assert.equal(overlap, 4); // two web_search calls, each running two Tavily searches
+  const stepIds = events.filter((e) => e.kind === "search").map((e) => e.id);
+  assert.deepEqual(events.filter((e) => e.type === "sources").map((e) => e.step).sort(), stepIds.sort());
+  assert.equal(requests[1].messages.at(-1).content.length, 2);
+});
+
+test("an unsourced phone number is sent back once, then removed", async () => {
+  const withPhone = () => { const p = claudePlan(); p.programs[0].phone = "770-555-0100"; return p; };
+  replies.push(reply([toolUse("tu_1", "submit_plan", withPhone())]), reply([toolUse("tu_2", "submit_plan", withPhone())]));
+  const events = [];
+  const plan = await runAgent({ situation: "x", zip: "30030", language: "English" }, (e) => events.push(e));
+  const asked = requests[1].messages.at(-1).content[0];
+  assert.equal(asked.is_error, true);
+  assert.match(asked.content, /770-555-0100/);
+  assert.equal(plan.programs[0].phone, null);
+  assert.ok(events.some((e) => e.kind === "warn" && /Removed 1 phone number/.test(e.text)));
+});
+
+test("a phone number found in a search result is kept", async () => {
+  tvly.search = async () => ({ results: [{ title: "DeKalb", url: "https://dekalbcountyga.gov/x", content: "Call 404-687-3500" }] });
+  const p = claudePlan(); p.programs[0].phone = "(404) 687-3500";
+  replies.push(reply([toolUse("tu_1", "web_search", { query: "rent" })]), reply([toolUse("tu_2", "submit_plan", p)]));
+  const plan = await runAgent({ situation: "x", zip: "30030", language: "English" }, () => {});
+  assert.equal(plan.programs[0].phone, "(404) 687-3500");
+  assert.equal(requests.length, 2);
+});
+
+test("program sources are marked official", async () => {
+  replies.push(reply([toolUse("tu_1", "submit_plan", claudePlan())]));
+  const plan = await runAgent({ situation: "x", zip: "30030", language: "English" }, () => {});
+  const all = plan.programs.flatMap((p) => p.sources);
+  assert.ok(all.some((s) => s.official === true) && all.some((s) => s.official === false));
+  assert.ok(all.filter((s) => s.official).every((s) => /\.gov$|211/.test(new URL(s.url).hostname)));
+});
+
+test("closing the page stops the run before the next request", async () => {
+  const stop = new AbortController();
+  anthropic.beta.messages.create = async (params) => {
+    requests.push(params);
+    stop.abort(new Error("Client disconnected"));
+    return reply([toolUse(`tu_${requests.length}`, "web_search", { query: "rent" })]);
+  };
+  await assert.rejects(runAgent({ situation: "x", zip: "30030", language: "English" }, () => {}, stop.signal), /Client disconnected/);
+  assert.equal(requests.length, 1);
+});

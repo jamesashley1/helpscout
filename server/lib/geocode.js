@@ -55,11 +55,11 @@ export async function geocodeAddress(address) {
 
 // Adds plan.center and programs[].lat/lng. These fields are not in the schema
 // Claude fills; the server adds them after the plan is submitted.
-export async function addLocations(plan, zip, send) {
+export async function addLocations(plan, zip, send, signal) {
   send({ type: "step", kind: "map", text: "Placing locations on the map" });
   plan.center = await nominatim({ q: `${zip}, USA` });
   for (const p of plan.programs || []) {
-    if (!p.address) continue;
+    if (!p.address || signal?.aborted) continue;
     const loc = await geocodeAddress(p.address);
     if (loc) Object.assign(p, loc);
   }

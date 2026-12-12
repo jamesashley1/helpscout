@@ -11,110 +11,131 @@
   },
   {
     "type": "step",
+    "id": 1,
     "kind": "search",
     "text": "Rent assistance in DeKalb County",
     "query": "emergency rental assistance DeKalb County GA"
   },
   {
     "type": "sources",
+    "step": 1,
     "sources": [
       {
         "title": "DeKalb County",
         "url": "https://www.dekalbcountyga.gov",
-        "host": "dekalbcountyga.gov"
+        "host": "dekalbcountyga.gov",
+        "official": true
       },
       {
         "title": "United Way of Greater Atlanta",
         "url": "https://www.unitedwayatlanta.org",
-        "host": "unitedwayatlanta.org"
+        "host": "unitedwayatlanta.org",
+        "official": false
       },
       {
         "title": "Georgia DCA",
         "url": "https://www.dca.ga.gov",
-        "host": "dca.ga.gov"
+        "host": "dca.ga.gov",
+        "official": true
       },
       {
         "title": "211",
         "url": "https://www.211.org",
-        "host": "211.org"
+        "host": "211.org",
+        "official": true
       }
     ]
   },
   {
     "type": "step",
+    "id": 2,
     "kind": "search",
     "text": "Help with the power bill",
     "query": "LIHEAP energy assistance Georgia apply"
   },
   {
     "type": "sources",
+    "step": 2,
     "sources": [
       {
         "title": "Georgia DHS",
         "url": "https://dhs.georgia.gov",
-        "host": "dhs.georgia.gov"
+        "host": "dhs.georgia.gov",
+        "official": true
       },
       {
         "title": "Benefits.gov",
         "url": "https://www.benefits.gov",
-        "host": "benefits.gov"
+        "host": "benefits.gov",
+        "official": true
       },
       {
         "title": "ACF",
         "url": "https://www.acf.hhs.gov",
-        "host": "acf.hhs.gov"
+        "host": "acf.hhs.gov",
+        "official": true
       }
     ]
   },
   {
     "type": "step",
+    "id": 3,
     "kind": "search",
     "text": "Food benefits for families",
     "query": "SNAP apply Georgia Gateway families"
   },
   {
     "type": "sources",
+    "step": 3,
     "sources": [
       {
         "title": "Georgia Gateway",
         "url": "https://gateway.ga.gov",
-        "host": "gateway.ga.gov"
+        "host": "gateway.ga.gov",
+        "official": true
       },
       {
         "title": "USDA FNS",
         "url": "https://www.fns.usda.gov",
-        "host": "fns.usda.gov"
+        "host": "fns.usda.gov",
+        "official": true
       },
       {
         "title": "Atlanta Community Food Bank",
         "url": "https://acfb.org",
-        "host": "acfb.org"
+        "host": "acfb.org",
+        "official": false
       }
     ]
   },
   {
     "type": "step",
+    "id": 4,
     "kind": "search",
     "text": "Unemployment benefits",
     "query": "Georgia unemployment insurance claim laid off"
   },
   {
     "type": "sources",
+    "step": 4,
     "sources": [
       {
         "title": "Georgia DOL",
         "url": "https://dol.georgia.gov",
-        "host": "dol.georgia.gov"
+        "host": "dol.georgia.gov",
+        "official": true
       },
       {
         "title": "CareerOneStop",
         "url": "https://www.careeronestop.org",
-        "host": "careeronestop.org"
+        "host": "careeronestop.org",
+        "official": false
       }
     ]
   },
   {
     "type": "step",
+    "id": 5,
     "kind": "read",
     "text": "Confirming eligibility on official pages",
     "urls": [
@@ -125,27 +146,32 @@
   },
   {
     "type": "step",
+    "id": 6,
     "kind": "search",
     "text": "Food pantries near 30030",
     "query": "food pantry Decatur GA 30030 open this week"
   },
   {
     "type": "sources",
+    "step": 6,
     "sources": [
       {
         "title": "Atlanta Community Food Bank",
         "url": "https://acfb.org",
-        "host": "acfb.org"
+        "host": "acfb.org",
+        "official": false
       },
       {
         "title": "Decatur GA",
         "url": "https://www.decaturga.com",
-        "host": "decaturga.com"
+        "host": "decaturga.com",
+        "official": false
       }
     ]
   },
   {
     "type": "step",
+    "id": 7,
     "kind": "read",
     "text": "Reading hours and addresses",
     "urls": [

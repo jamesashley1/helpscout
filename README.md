@@ -10,8 +10,11 @@ Describe your situation in your own words. Get a sourced, local plan you can sta
 npm install
 cp .env.example .env      # add ANTHROPIC_API_KEY and TAVILY_API_KEY
 npm start                 # http://localhost:3000
-npm test                  # checks the sample data against the contract
+npm test                  # server and contract tests (no keys needed)
+npm run test:e2e          # browser tests in demo mode, using the installed Chrome
 ```
+
+Settings beyond the two keys are listed in `.env.example`: thinking effort, rate limits, proxy trust and a switch to force demo mode.
 
 With no keys it runs in **Demo** mode: the same UI replays a sample run with example data. That's your fallback if the venue wifi dies during judging.
 
@@ -25,7 +28,7 @@ With no keys it runs in **Demo** mode: the same UI replays a sample run with exa
 | Program cards with eligibility badge and one-line reason | `plan.programs` |
 | Map with category pins (hover a card to light its pin) | Addresses from Tavily extract, geocoded with OpenStreetMap |
 | Document checklist with progress ring | `plan.documents` (deduplicated by Claude) |
-| Script drawer (editable, copy, call) | `program.draft` |
+| "What to say" drawer (editable, copy, call) | `program.draft` |
 | English / Español toggle | Re-renders the whole plan through `/api/translate` |
 | Crisis banner (988 / 911 / 211) | Claude's `crisis` flag plus a client-side keyword check |
 
@@ -61,8 +64,10 @@ client/              frontend: static files, no build step
   js/plan.js         timeline, program cards, checklist
   js/trace.js        live research panel
   js/map.js          Leaflet map
-  js/drawer.js       script drawer
+  js/drawer.js       "What to say" drawer
   js/i18n.js         UI strings (English, Spanish)
+  js/share.js         print, copy and text the plan
+  js/crisis.js        instant crisis-line check (English and Spanish)
   js/icons.js, state.js, util.js
 server/              backend
   index.js           Express app: serves client/, contract/ and /api
@@ -70,13 +75,20 @@ server/              backend
   agent/run.js       the Claude agent loop and translation
   agent/tools.js     web_search, read_pages, submit_plan
   agent/prompt.js    system prompt and user messages
-  lib/sse.js, lib/geocode.js
-test/                contract tests (npm test)
+  agent/sources.js   blocked sites and official-source ranking
+  lib/verify.js      checks phone numbers and addresses against sources
+  lib/rate-limit.js, lib/sse.js, lib/geocode.js, lib/validate-plan.js
+test/                server and contract tests (npm test)
+e2e/                 browser tests in demo mode (npm run test:e2e)
 ```
 
 **Frontend work** happens in `client/`. Run `npm start` with no keys in `.env` and the page uses demo mode, which replays `contract/fixtures/`. To try a different plan, edit the fixtures. You don't need API keys or any backend code.
 
 **Backend work** happens in `server/`. What the client expects is all in `contract/API.md`. Keep the events and the plan shape as described there and the client keeps working.
+
+**Trust checks.** The server checks every phone number and address in a plan against the search results and pages Claude read. Claude gets one chance to find a source for anything missing, and whatever is still unsourced is removed. Search results skip aggregator and social sites (`server/agent/sources.js`) and put government sites first.
+
+**Cost controls.** Each visitor gets 20 plan runs and 60 translations an hour by default. When the page closes or the person starts over, the server stops the run at its next step.
 
 **Changing the contract** (a new plan field, a new event type) touches both sides. Change `plan.schema.json` and the fixtures together, update `API.md`, and run `npm test`.
 
@@ -93,7 +105,7 @@ test/                contract tests (npm test)
 2. Narrate the trace: "Claude decided to search rent help first because the 1st is closest."
 3. Plan lands. Point at a "Why" line and the source favicons.
 4. Hover a card to light its map pin. Tick two checklist items.
-5. Open a script. Flip to Español.
+5. Open "What to say" on a card. Flip to Español.
 
 ## Talking points for judges
 

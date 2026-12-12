@@ -10,12 +10,19 @@ export async function getHealth() {
 }
 
 // POST /api/plan and call onEvent(event) for each Server-Sent Event.
-export async function streamPlan({ situation, zip, language }, onEvent) {
+// signal (optional) cancels the request; the server then stops the agent.
+export async function streamPlan({ situation, zip, language }, onEvent, signal) {
   const res = await fetch("/api/plan", {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ situation, zip, language }),
   });
+  // A refusal before the stream starts (such as the rate limit) is plain JSON.
+  if (!res.ok || !res.headers.get("content-type")?.includes("text/event-stream")) {
+    const j = await res.json().catch(() => ({}));
+    return onEvent({ type: "error", message: j.error || `The server answered ${res.status}.` });
+  }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = "";
   while (true) {
@@ -36,5 +43,6 @@ export async function translate(plan, language) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ plan, language }),
   });
-  return r.json();
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? j : { error: j.error || `The server answered ${r.status}.` };
 }
