@@ -103,7 +103,7 @@
               "string",
               "null"
             ],
-            "description": "Full street address of a physical location if the source gives one, else null. Never invent."
+            "description": "One street address for a physical location, as written on the source: number, street, city, state and ZIP, e.g. \"205 Sycamore St, Decatur, GA 30030\". No place names, notes, phone numbers or second locations. Null if the source gives none. Never invent."
           },
           "documents": {
             "type": "array",

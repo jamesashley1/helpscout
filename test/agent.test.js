@@ -85,3 +85,19 @@ test("translation retries once when Claude answers in text, and keeps the geocod
   assert.deepEqual(out.center, original.center);
   assert.equal(out.programs[0].lat, original.programs[0].lat);
 });
+
+test("addresses are cleaned up before geocoding", async () => {
+  const { addressQueries } = await import("../server/lib/geocode.js");
+  assert.deepEqual(
+    addressQueries("205 Sycamore St, Decatur, GA 30030 (Threshold Ministry). Salvation Army: 3500 Sherrydale Lane, Decatur, GA 30032, 404-486-2714."),
+    [{ q: "205 Sycamore St, Decatur, GA 30030" }, { street: "205 Sycamore Street", state: "GA", postalcode: "30030" }],
+  );
+  assert.deepEqual(addressQueries("3597 Covington Hwy, Decatur, GA 30032")[1], { street: "3597 Covington Highway", state: "GA", postalcode: "30032" });
+  assert.deepEqual(addressQueries("Holy Trinity Church, 12 Main St., Decatur, GA 30030")[0], { q: "12 Main St, Decatur, GA 30030" });
+  assert.deepEqual(addressQueries("Holy Trinity Episcopal Church, Sycamore Place, Decatur, GA (pantry entrance)"), [{ q: "Holy Trinity Episcopal Church, Sycamore Place, Decatur, GA" }]);
+});
+
+test("a directional abbreviation doesn't cut the address short", async () => {
+  const { addressQueries } = await import("../server/lib/geocode.js");
+  assert.equal(addressQueries("123 N. Decatur Rd., Decatur, GA 30030")[0].q, "123 N Decatur Rd, Decatur, GA 30030");
+});
