@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "helpscout/plan.schema.json",
+  "title": "HelpScout plan",
+  "type": "object",
+  "required": [
+    "summary",
+    "crisis",
+    "programs",
+    "timeline",
+    "documents"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "2-3 warm, plain sentences describing the situation and the overall plan. Speak directly to the person."
+    },
+    "crisis": {
+      "type": "boolean",
+      "description": "True if the person mentions risk of harm to themselves or others, abuse, or a medical emergency."
+    },
+    "area_name": {
+      "type": "string",
+      "description": "City/county name for the zip, e.g. 'Gwinnett County, GA'."
+    },
+    "programs": {
+      "type": "array",
+      "description": "4-8 programs, best fit first.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "org",
+          "category",
+          "eligibility",
+          "reason",
+          "benefit",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "short slug, e.g. 'snap'"
+          },
+          "name": {
+            "type": "string"
+          },
+          "org": {
+            "type": "string",
+            "description": "Who runs it"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "housing",
+              "food",
+              "utilities",
+              "income",
+              "health",
+              "jobs",
+              "legal",
+              "other"
+            ]
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "likely",
+              "possible",
+              "unlikely"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "One sentence: why this eligibility rating, tied to what the person said."
+          },
+          "benefit": {
+            "type": "string",
+            "description": "What they could get, e.g. 'Up to 3 months of rent paid to landlord'."
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deadline or timing if known from a source, else null."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Full street address of a physical location if the source gives one, else null. Never invent."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "draft": {
+            "type": "string",
+            "description": "A ready-to-use phone script or application answer the person can use, first person, under 120 words."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "url"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "description": "Ordered steps. 2-3 for today, 2-3 for this_week, 1-3 for this_month.",
+      "items": {
+        "type": "object",
+        "required": [
+          "when",
+          "title"
+        ],
+        "properties": {
+          "when": {
+            "type": "string",
+            "enum": [
+              "today",
+              "this_week",
+              "this_month"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "program_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "description": "Deduplicated checklist of documents across all programs.",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "program_ids"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "program_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

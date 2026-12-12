@@ -1,0 +1,267 @@
+{
+  "area_name": "Decatur · Condado de DeKalb, GA",
+  "summary": "Perder el trabajo con la renta por vencer y dos niños en casa es mucho. La buena noticia es que probablemente calificas para varios programas, y dos pueden avanzar rápido. Empieza hoy con la ayuda de renta y tu solicitud de desempleo. La ayuda con comida puede empezar esta semana.",
+  "crisis": false,
+  "center": {
+    "lat": 33.7748,
+    "lng": -84.2963
+  },
+  "programs": [
+    {
+      "id": "rent",
+      "category": "housing",
+      "eligibility": "likely",
+      "lat": 33.7735,
+      "lng": -84.2953,
+      "phone": null,
+      "website": "https://www.unitedwayatlanta.org",
+      "address": "Sample location, Decatur, GA",
+      "sources": [
+        {
+          "title": "United Way of Greater Atlanta",
+          "url": "https://www.unitedwayatlanta.org",
+          "host": "unitedwayatlanta.org"
+        },
+        {
+          "title": "DeKalb County",
+          "url": "https://www.dekalbcountyga.gov",
+          "host": "dekalbcountyga.gov"
+        }
+      ],
+      "name": "Ayuda de emergencia con la renta (muestra)",
+      "org": "United Way / socio del condado",
+      "benefit": "Un pago único para renta atrasada o próxima, enviado a tu arrendador",
+      "reason": "Perdiste ingresos hace poco y tienes niños en casa, que es lo principal que buscan estos fondos.",
+      "deadline": "Antes del día 1",
+      "documents": [
+        "Contrato de renta",
+        "Identificación con foto",
+        "Prueba de despido"
+      ],
+      "draft": "Hola, llamo por la ayuda de emergencia con la renta. Me despidieron hace dos semanas y mi renta de $1,400 vence el día 1. Tengo unos $600. Tengo dos hijos de 6 y 9 años. ¿Cómo puedo solicitar y hay algo que deba hacer antes del día 1?"
+    },
+    {
+      "id": "ui",
+      "category": "income",
+      "eligibility": "likely",
+      "lat": 33.7905,
+      "lng": -84.281,
+      "phone": null,
+      "website": "https://dol.georgia.gov",
+      "address": "Sample career center, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia DOL",
+          "url": "https://dol.georgia.gov",
+          "host": "dol.georgia.gov"
+        }
+      ],
+      "name": "Seguro de desempleo",
+      "org": "Departamento de Trabajo de Georgia",
+      "benefit": "Pagos semanales mientras buscas trabajo",
+      "reason": "Te despidieron por recorte, no por una falta, y para eso es este programa.",
+      "deadline": "Solicita lo antes posible",
+      "documents": [
+        "Identificación con foto",
+        "Número de Seguro Social",
+        "Nombre y dirección de tu último empleador"
+      ],
+      "draft": "Me despidieron el [fecha] de [empleador]. Estoy presentando mi primera solicitud de desempleo. Mi último día fue el [fecha] y el motivo fue un recorte de personal."
+    },
+    {
+      "id": "snap",
+      "category": "food",
+      "eligibility": "likely",
+      "lat": 33.765,
+      "lng": -84.273,
+      "phone": null,
+      "website": "https://gateway.ga.gov",
+      "address": "Sample DFS office, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia Gateway",
+          "url": "https://gateway.ga.gov",
+          "host": "gateway.ga.gov"
+        },
+        {
+          "title": "USDA FNS",
+          "url": "https://www.fns.usda.gov",
+          "host": "fns.usda.gov"
+        }
+      ],
+      "name": "Beneficios de comida SNAP",
+      "org": "DFS de Georgia por Georgia Gateway",
+      "benefit": "Dinero mensual en una tarjeta EBT para comprar comida",
+      "reason": "Una familia de tres con ingresos casi en cero muy probablemente está bajo el límite.",
+      "deadline": null,
+      "documents": [
+        "Identificación con foto",
+        "Prueba de ingresos o despido",
+        "Actas de nacimiento o tarjetas de Seguro Social de los niños"
+      ],
+      "draft": "Solicito SNAP para mi hogar de tres personas: yo y mis dos hijos de 6 y 9 años. Perdí mi trabajo hace dos semanas y ahora no tengo ingresos."
+    },
+    {
+      "id": "pantry",
+      "category": "food",
+      "eligibility": "likely",
+      "lat": 33.7815,
+      "lng": -84.312,
+      "phone": null,
+      "website": "https://acfb.org",
+      "address": "Sample pantry, Decatur, GA",
+      "sources": [
+        {
+          "title": "Atlanta Community Food Bank",
+          "url": "https://acfb.org",
+          "host": "acfb.org"
+        }
+      ],
+      "name": "Despensa de comida del barrio (muestra)",
+      "org": "Socio del Atlanta Community Food Bank",
+      "benefit": "Comida gratis esta semana, sin papeles en la mayoría de los lugares",
+      "reason": "Las despensas atienden a cualquier persona cercana que lo necesite. Casi nunca piden prueba de ingresos.",
+      "deadline": "Revisa el horario antes de ir",
+      "documents": [],
+      "draft": "Hola, quisiera pasar por la despensa esta semana. ¿Qué días y a qué hora abren, y necesito llevar algo?"
+    },
+    {
+      "id": "liheap",
+      "category": "utilities",
+      "eligibility": "possible",
+      "lat": 33.758,
+      "lng": -84.301,
+      "phone": null,
+      "website": "https://dhs.georgia.gov",
+      "address": "Sample community action agency, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia DHS",
+          "url": "https://dhs.georgia.gov",
+          "host": "dhs.georgia.gov"
+        },
+        {
+          "title": "ACF",
+          "url": "https://www.acf.hhs.gov",
+          "host": "acf.hhs.gov"
+        }
+      ],
+      "name": "Ayuda con la factura de energía (LIHEAP)",
+      "org": "Agencia local de acción comunitaria",
+      "benefit": "Ayuda para pagar una factura de luz atrasada",
+      "reason": "Probablemente calificas por ingresos, pero los fondos abren por temporadas y se pueden acabar.",
+      "deadline": "Los fondos son por temporada",
+      "documents": [
+        "Factura de luz reciente",
+        "Identificación con foto",
+        "Prueba de ingresos"
+      ],
+      "draft": "Estoy atrasado con la factura de luz y hace poco perdí mi trabajo. Tengo dos niños en casa. ¿Hay fondos de LIHEAP disponibles ahora y cómo solicito?"
+    },
+    {
+      "id": "211",
+      "category": "other",
+      "eligibility": "likely",
+      "phone": "211",
+      "website": "https://www.211.org",
+      "address": null,
+      "sources": [
+        {
+          "title": "211",
+          "url": "https://www.211.org",
+          "host": "211.org"
+        }
+      ],
+      "name": "Llama o envía un texto al 211",
+      "org": "United Way 211",
+      "benefit": "Una persona especializada que encuentra más ayuda y revisa qué está abierto hoy",
+      "reason": "Cualquiera puede usar el 211. Es gratis y confidencial.",
+      "deadline": null,
+      "documents": [],
+      "draft": "Hola, me despidieron hace dos semanas. Estoy atrasado con la renta y la luz, y tengo dos hijos. ¿Me puede ayudar a encontrar qué hay abierto cerca del código postal 30030?"
+    }
+  ],
+  "timeline": [
+    {
+      "when": "today",
+      "title": "Llama al 211 o a la línea de ayuda con la renta",
+      "detail": "Pregunta por fondos disponibles antes del día 1.",
+      "program_id": "rent"
+    },
+    {
+      "when": "today",
+      "title": "Solicita el desempleo",
+      "detail": "Toma unos 30 minutos en línea.",
+      "program_id": "ui"
+    },
+    {
+      "when": "this_week",
+      "title": "Solicita SNAP",
+      "detail": "Solicita en Georgia Gateway. Los beneficios cuentan desde el día que solicitas.",
+      "program_id": "snap"
+    },
+    {
+      "when": "this_week",
+      "title": "Ve a la despensa de comida",
+      "detail": "Comida mientras se procesa SNAP.",
+      "program_id": "pantry"
+    },
+    {
+      "when": "this_week",
+      "title": "Llama por LIHEAP",
+      "detail": "Pregunta también a la compañía de luz por un plan de pagos.",
+      "program_id": "liheap"
+    },
+    {
+      "when": "this_month",
+      "title": "Haz tus certificaciones semanales de desempleo",
+      "detail": "Si faltas una, los pagos se pueden detener.",
+      "program_id": "ui"
+    }
+  ],
+  "documents": [
+    {
+      "item": "Identificación con foto",
+      "why": "Se usa en casi todos los programas",
+      "program_ids": [
+        "rent",
+        "ui",
+        "snap",
+        "liheap"
+      ]
+    },
+    {
+      "item": "Contrato de renta",
+      "program_ids": [
+        "rent"
+      ]
+    },
+    {
+      "item": "Prueba de despido",
+      "why": "Una carta de despido o el último talón de pago",
+      "program_ids": [
+        "rent",
+        "ui",
+        "snap"
+      ]
+    },
+    {
+      "item": "Factura de luz reciente",
+      "program_ids": [
+        "liheap"
+      ]
+    },
+    {
+      "item": "Actas de nacimiento o tarjetas de Seguro Social de los niños",
+      "program_ids": [
+        "snap"
+      ]
+    },
+    {
+      "item": "Número de Seguro Social",
+      "program_ids": [
+        "ui"
+      ]
+    }
+  ]
+}

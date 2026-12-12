@@ -1,0 +1,166 @@
+[
+  {
+    "type": "step",
+    "kind": "think",
+    "text": "Reading your situation"
+  },
+  {
+    "type": "step",
+    "kind": "think",
+    "text": "I see three urgent needs: rent, the power bill, and food for two kids. Plus lost income."
+  },
+  {
+    "type": "step",
+    "kind": "search",
+    "text": "Rent assistance in DeKalb County",
+    "query": "emergency rental assistance DeKalb County GA"
+  },
+  {
+    "type": "sources",
+    "sources": [
+      {
+        "title": "DeKalb County",
+        "url": "https://www.dekalbcountyga.gov",
+        "host": "dekalbcountyga.gov"
+      },
+      {
+        "title": "United Way of Greater Atlanta",
+        "url": "https://www.unitedwayatlanta.org",
+        "host": "unitedwayatlanta.org"
+      },
+      {
+        "title": "Georgia DCA",
+        "url": "https://www.dca.ga.gov",
+        "host": "dca.ga.gov"
+      },
+      {
+        "title": "211",
+        "url": "https://www.211.org",
+        "host": "211.org"
+      }
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "search",
+    "text": "Help with the power bill",
+    "query": "LIHEAP energy assistance Georgia apply"
+  },
+  {
+    "type": "sources",
+    "sources": [
+      {
+        "title": "Georgia DHS",
+        "url": "https://dhs.georgia.gov",
+        "host": "dhs.georgia.gov"
+      },
+      {
+        "title": "Benefits.gov",
+        "url": "https://www.benefits.gov",
+        "host": "benefits.gov"
+      },
+      {
+        "title": "ACF",
+        "url": "https://www.acf.hhs.gov",
+        "host": "acf.hhs.gov"
+      }
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "search",
+    "text": "Food benefits for families",
+    "query": "SNAP apply Georgia Gateway families"
+  },
+  {
+    "type": "sources",
+    "sources": [
+      {
+        "title": "Georgia Gateway",
+        "url": "https://gateway.ga.gov",
+        "host": "gateway.ga.gov"
+      },
+      {
+        "title": "USDA FNS",
+        "url": "https://www.fns.usda.gov",
+        "host": "fns.usda.gov"
+      },
+      {
+        "title": "Atlanta Community Food Bank",
+        "url": "https://acfb.org",
+        "host": "acfb.org"
+      }
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "search",
+    "text": "Unemployment benefits",
+    "query": "Georgia unemployment insurance claim laid off"
+  },
+  {
+    "type": "sources",
+    "sources": [
+      {
+        "title": "Georgia DOL",
+        "url": "https://dol.georgia.gov",
+        "host": "dol.georgia.gov"
+      },
+      {
+        "title": "CareerOneStop",
+        "url": "https://www.careeronestop.org",
+        "host": "careeronestop.org"
+      }
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "read",
+    "text": "Confirming eligibility on official pages",
+    "urls": [
+      "dol.georgia.gov",
+      "gateway.ga.gov",
+      "dhs.georgia.gov"
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "search",
+    "text": "Food pantries near 30030",
+    "query": "food pantry Decatur GA 30030 open this week"
+  },
+  {
+    "type": "sources",
+    "sources": [
+      {
+        "title": "Atlanta Community Food Bank",
+        "url": "https://acfb.org",
+        "host": "acfb.org"
+      },
+      {
+        "title": "Decatur GA",
+        "url": "https://www.decaturga.com",
+        "host": "decaturga.com"
+      }
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "read",
+    "text": "Reading hours and addresses",
+    "urls": [
+      "acfb.org",
+      "unitedwayatlanta.org"
+    ]
+  },
+  {
+    "type": "step",
+    "kind": "think",
+    "text": "Ordering by urgency: rent is due first."
+  },
+  {
+    "type": "step",
+    "kind": "map",
+    "text": "Placing locations on the map"
+  }
+]

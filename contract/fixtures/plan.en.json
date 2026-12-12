@@ -1,0 +1,267 @@
+{
+  "area_name": "Decatur · DeKalb County, GA",
+  "summary": "Losing your job with rent due and two kids at home is a lot. The good news: you likely qualify for several programs, and two of them can move fast. Start with rent help and your unemployment claim today. Food help can start this week.",
+  "crisis": false,
+  "center": {
+    "lat": 33.7748,
+    "lng": -84.2963
+  },
+  "programs": [
+    {
+      "id": "rent",
+      "category": "housing",
+      "eligibility": "likely",
+      "lat": 33.7735,
+      "lng": -84.2953,
+      "phone": null,
+      "website": "https://www.unitedwayatlanta.org",
+      "address": "Sample location, Decatur, GA",
+      "sources": [
+        {
+          "title": "United Way of Greater Atlanta",
+          "url": "https://www.unitedwayatlanta.org",
+          "host": "unitedwayatlanta.org"
+        },
+        {
+          "title": "DeKalb County",
+          "url": "https://www.dekalbcountyga.gov",
+          "host": "dekalbcountyga.gov"
+        }
+      ],
+      "name": "Emergency Rent Help (sample)",
+      "org": "United Way / county partner",
+      "benefit": "One-time payment toward past-due or upcoming rent, paid to your landlord",
+      "reason": "You lost income recently and have kids at home, which are the main things these funds look for.",
+      "deadline": "Before the 1st",
+      "documents": [
+        "Lease",
+        "Photo ID",
+        "Proof of job loss"
+      ],
+      "draft": "Hi, I'm calling about emergency rent help. I was laid off two weeks ago and my rent of $1,400 is due on the 1st. I have about $600. I have two children, 6 and 9. Can you tell me how to apply and whether there's anything I should do before the 1st?"
+    },
+    {
+      "id": "ui",
+      "category": "income",
+      "eligibility": "likely",
+      "lat": 33.7905,
+      "lng": -84.281,
+      "phone": null,
+      "website": "https://dol.georgia.gov",
+      "address": "Sample career center, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia DOL",
+          "url": "https://dol.georgia.gov",
+          "host": "dol.georgia.gov"
+        }
+      ],
+      "name": "Unemployment Insurance",
+      "org": "Georgia Department of Labor",
+      "benefit": "Weekly payments while you look for work",
+      "reason": "You were laid off, not fired for cause, which is who this program is for.",
+      "deadline": "File as soon as possible",
+      "documents": [
+        "Photo ID",
+        "Social Security number",
+        "Last employer's name and address"
+      ],
+      "draft": "I was laid off on [date] from [employer]. I'm filing my first claim for unemployment. My last day was [date] and the reason was a layoff."
+    },
+    {
+      "id": "snap",
+      "category": "food",
+      "eligibility": "likely",
+      "lat": 33.765,
+      "lng": -84.273,
+      "phone": null,
+      "website": "https://gateway.ga.gov",
+      "address": "Sample DFS office, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia Gateway",
+          "url": "https://gateway.ga.gov",
+          "host": "gateway.ga.gov"
+        },
+        {
+          "title": "USDA FNS",
+          "url": "https://www.fns.usda.gov",
+          "host": "fns.usda.gov"
+        }
+      ],
+      "name": "SNAP Food Benefits",
+      "org": "Georgia DFS via Georgia Gateway",
+      "benefit": "Monthly money on an EBT card for groceries",
+      "reason": "A family of three with income suddenly near zero is very likely under the limit.",
+      "deadline": null,
+      "documents": [
+        "Photo ID",
+        "Proof of income or job loss",
+        "Kids' birth certificates or SS cards"
+      ],
+      "draft": "I'm applying for SNAP for my household of three: me and my two children, ages 6 and 9. I lost my job two weeks ago and currently have no income."
+    },
+    {
+      "id": "pantry",
+      "category": "food",
+      "eligibility": "likely",
+      "lat": 33.7815,
+      "lng": -84.312,
+      "phone": null,
+      "website": "https://acfb.org",
+      "address": "Sample pantry, Decatur, GA",
+      "sources": [
+        {
+          "title": "Atlanta Community Food Bank",
+          "url": "https://acfb.org",
+          "host": "acfb.org"
+        }
+      ],
+      "name": "Neighborhood Food Pantry (sample)",
+      "org": "Atlanta Community Food Bank partner",
+      "benefit": "Free groceries this week, no paperwork at most sites",
+      "reason": "Pantries serve anyone in need nearby. No income proof is usually needed.",
+      "deadline": "Check hours before you go",
+      "documents": [],
+      "draft": "Hi, I'd like to come by the pantry this week. What days and hours are you open, and do I need to bring anything?"
+    },
+    {
+      "id": "liheap",
+      "category": "utilities",
+      "eligibility": "possible",
+      "lat": 33.758,
+      "lng": -84.301,
+      "phone": null,
+      "website": "https://dhs.georgia.gov",
+      "address": "Sample community action agency, Decatur, GA",
+      "sources": [
+        {
+          "title": "Georgia DHS",
+          "url": "https://dhs.georgia.gov",
+          "host": "dhs.georgia.gov"
+        },
+        {
+          "title": "ACF",
+          "url": "https://www.acf.hhs.gov",
+          "host": "acf.hhs.gov"
+        }
+      ],
+      "name": "Energy Bill Assistance (LIHEAP)",
+      "org": "Local community action agency",
+      "benefit": "Help paying a past-due power bill",
+      "reason": "You likely qualify on income, but funding opens in seasons and can run out.",
+      "deadline": "Funding is seasonal",
+      "documents": [
+        "Recent power bill",
+        "Photo ID",
+        "Proof of income"
+      ],
+      "draft": "I'm behind on my power bill and recently lost my job. I have two kids at home. Is LIHEAP funding open right now, and how do I apply?"
+    },
+    {
+      "id": "211",
+      "category": "other",
+      "eligibility": "likely",
+      "phone": "211",
+      "website": "https://www.211.org",
+      "address": null,
+      "sources": [
+        {
+          "title": "211",
+          "url": "https://www.211.org",
+          "host": "211.org"
+        }
+      ],
+      "name": "Call or text 211",
+      "org": "United Way 211",
+      "benefit": "A local specialist who can find more help and check what's open today",
+      "reason": "Anyone can use 211. It's free and confidential.",
+      "deadline": null,
+      "documents": [],
+      "draft": "Hi, I was laid off two weeks ago. I'm behind on rent and my power bill, and I have two kids. Can you help me find what's open near zip 30030?"
+    }
+  ],
+  "timeline": [
+    {
+      "when": "today",
+      "title": "Call 211 or the rent help line",
+      "detail": "Ask about funds open before the 1st.",
+      "program_id": "rent"
+    },
+    {
+      "when": "today",
+      "title": "File your unemployment claim",
+      "detail": "It takes about 30 minutes online.",
+      "program_id": "ui"
+    },
+    {
+      "when": "this_week",
+      "title": "Apply for SNAP",
+      "detail": "Apply on Georgia Gateway. Benefits are backdated to your application day.",
+      "program_id": "snap"
+    },
+    {
+      "when": "this_week",
+      "title": "Visit the food pantry",
+      "detail": "Groceries while SNAP is processing.",
+      "program_id": "pantry"
+    },
+    {
+      "when": "this_week",
+      "title": "Call about LIHEAP",
+      "detail": "Ask your power company about a payment plan too.",
+      "program_id": "liheap"
+    },
+    {
+      "when": "this_month",
+      "title": "Keep weekly unemployment certifications",
+      "detail": "Missing one can pause payments.",
+      "program_id": "ui"
+    }
+  ],
+  "documents": [
+    {
+      "item": "Photo ID",
+      "why": "Used for almost every program",
+      "program_ids": [
+        "rent",
+        "ui",
+        "snap",
+        "liheap"
+      ]
+    },
+    {
+      "item": "Lease or rental agreement",
+      "program_ids": [
+        "rent"
+      ]
+    },
+    {
+      "item": "Proof of job loss",
+      "why": "A layoff letter or final pay stub",
+      "program_ids": [
+        "rent",
+        "ui",
+        "snap"
+      ]
+    },
+    {
+      "item": "Recent power bill",
+      "program_ids": [
+        "liheap"
+      ]
+    },
+    {
+      "item": "Kids' birth certificates or Social Security cards",
+      "program_ids": [
+        "snap"
+      ]
+    },
+    {
+      "item": "Social Security number",
+      "program_ids": [
+        "ui"
+      ]
+    }
+  ]
+}
